@@ -1,0 +1,2219 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPS Pintar SMP — Belajar IPS Kelas 7 & 8 Kurikulum Merdeka</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                        },
+                        emerald: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                        },
+                        amber: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        .font-display {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-brand-100 selection:text-brand-900">
+
+    <!-- Navbar Utama -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+                <!-- Logo & Brand -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3 cursor-pointer" onclick="resetFilters()">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600 to-emerald-500 flex items-center justify-center text-white shadow-md shadow-brand-500/20">
+                            <i class="ph-bold ph-globe-hemisphere-east text-2xl"></i>
+                        </div>
+                        <div>
+                            <h1 class="font-display font-extrabold text-lg sm:text-xl text-slate-900 tracking-tight leading-none">
+                                IPS Pintar <span class="text-brand-600">SMP</span>
+                            </h1>
+                            <p class="text-xs text-slate-500 font-medium mt-0.5">Kurikulum Merdeka • Kelas 7 & 8</p>
+                        </div>
+                    </div>
+
+                    <!-- Progress Badge Mobile -->
+                    <div class="flex md:hidden items-center gap-1.5 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full">
+                        <i class="ph-fill ph-seal-check text-emerald-600 text-base"></i>
+                        <span id="mobile-progress-text" class="text-xs font-bold text-emerald-800">0/8 Tema</span>
+                    </div>
+                </div>
+
+                <!-- Mode Switcher (Materi vs Kuis vs Bank Soal) -->
+                <nav class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/70 overflow-x-auto">
+                    <button onclick="switchMode('materi')" id="tab-materi"
+                        class="flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-brand-700 shadow-sm">
+                        <i class="ph-bold ph-book-open-text text-lg"></i>
+                        <span>Materi per Tema</span>
+                    </button>
+                    <button onclick="switchMode('kuis')" id="tab-kuis"
+                        class="flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+                        <i class="ph-bold ph-exam text-lg"></i>
+                        <span>Kuis Interaktif (40 Soal)</span>
+                    </button>
+                    <button onclick="switchMode('bank-soal')" id="tab-bank-soal"
+                        class="flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+                        <i class="ph-bold ph-list-checks text-lg"></i>
+                        <span>Bank Soal (40)</span>
+                    </button>
+                </nav>
+
+                <!-- Progress & Best Score Tracker Desktop -->
+                <div class="hidden md:flex items-center gap-4 bg-slate-50 border border-slate-200 px-3.5 py-2 rounded-xl">
+                    <div class="text-right">
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Progres & Skor Terbaik</p>
+                        <p class="text-xs font-bold text-slate-800">
+                            <span id="desktop-progress-text">0/8 Tema</span>
+                            <span class="text-slate-300 mx-1">•</span>
+                            <span id="desktop-best-score" class="text-amber-600">Skor: -</span>
+                        </p>
+                    </div>
+                    <div class="w-12 h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                        <div id="desktop-progress-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Banner Ringkas -->
+    <section class="bg-gradient-to-r from-brand-700 via-brand-600 to-emerald-600 text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                <div class="max-w-2xl">
+                    <div class="flex flex-wrap items-center gap-2 mb-3">
+                        <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-amber-200 border border-white/25">
+                            <i class="ph-fill ph-seal-check text-sm"></i>
+                            <span>100% Sesuai Buku Resmi Kemendikbudristek • Kurikulum Merdeka</span>
+                        </div>
+                        <div class="inline-flex items-center gap-1.5 bg-slate-900/35 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-white border border-white/20">
+                            <i class="ph-fill ph-user-circle text-amber-300 text-sm"></i>
+                            <span>Dibuat oleh: Haical Putra Firdaus</span>
+                        </div>
+                    </div>
+                    <h2 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug">
+                        Modul Interaktif IPS SMP Kelas 7 & 8 (Gaya Gaul)
+                    </h2>
+                    <p class="text-brand-100 text-sm sm:text-base mt-2 leading-relaxed">
+                        Belajar IPS anti-bosan! Dilengkapi penjelasan materi super seru ala bahasa gaul, ringkasan sub-bab akurat, serta 40 contoh soal HOTS/AKM lengkap dengan pembahasan pedagogis.
+                    </p>
+                </div>
+
+                <!-- Search Bar -->
+                <div class="w-full lg:w-96">
+                    <label for="search-input" class="block text-xs font-semibold text-brand-100 mb-1.5">Cari Tema, Sub-materi, atau Konsep:</label>
+                    <div class="relative">
+                        <i class="ph-bold ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg"></i>
+                        <input type="text" id="search-input" oninput="handleSearch(this.value)"
+                            placeholder="Contoh: Letak astronomis, SDA, kemajemukan..."
+                            class="w-full pl-10 pr-10 py-3 rounded-xl bg-white text-slate-800 placeholder-slate-400 text-sm font-medium shadow-lg shadow-brand-900/20 focus:outline-none focus:ring-2 focus:ring-amber-400">
+                        <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
+                            <i class="ph-bold ph-x text-base"></i>
+                        </button>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 mt-2">
+                        <span class="text-[11px] text-brand-100">Populer:</span>
+                        <button onclick="quickSearch('Muson')" class="text-[11px] bg-white/15 hover:bg-white/25 px-2 py-0.5 rounded-md transition">Angin Muson</button>
+                        <button onclick="quickSearch('SDA')" class="text-[11px] bg-white/15 hover:bg-white/25 px-2 py-0.5 rounded-md transition">Pelestarian SDA</button>
+                        <button onclick="quickSearch('Kemajemukan')" class="text-[11px] bg-white/15 hover:bg-white/25 px-2 py-0.5 rounded-md transition">Kemajemukan</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- ========================================================= -->
+        <!-- VIEW 1: MATERI PER TEMA                                   -->
+        <!-- ========================================================= -->
+        <section id="view-materi" class="space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                    <h3 class="font-display font-extrabold text-xl text-slate-900">Pilih Tema Belajar (Kurikulum Merdeka)</h3>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Pilih kelas dan tema untuk mulai membaca slide materi komprehensif.</p>
+                </div>
+
+                <!-- Filter Kelas -->
+                <div class="flex items-center gap-2">
+                    <button onclick="filterGrade('all')" id="grade-btn-all"
+                        class="px-4 py-2.5 rounded-xl text-sm font-bold transition-all bg-brand-600 text-white shadow-sm shadow-brand-500/25">
+                        Semua Kelas
+                    </button>
+                    <button onclick="filterGrade(7)" id="grade-btn-7"
+                        class="px-4 py-2.5 rounded-xl text-sm font-bold transition-all bg-white text-slate-700 border border-slate-200 hover:border-brand-300 hover:bg-brand-50">
+                        Kelas 7
+                    </button>
+                    <button onclick="filterGrade(8)" id="grade-btn-8"
+                        class="px-4 py-2.5 rounded-xl text-sm font-bold transition-all bg-white text-slate-700 border border-slate-200 hover:border-brand-300 hover:bg-brand-50">
+                        Kelas 8
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grid Tema -->
+            <div id="themes-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
+                <!-- Dirender secara dinamis oleh JavaScript -->
+            </div>
+
+            <!-- Empty Search State -->
+            <div id="empty-search-state" class="hidden text-center py-16 bg-white rounded-3xl border border-slate-200 p-8">
+                <div class="w-16 h-16 bg-brand-50 text-brand-600 rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl">
+                    <i class="ph-bold ph-magnifying-glass"></i>
+                </div>
+                <h4 class="font-display font-bold text-lg text-slate-900">Materi tidak ditemukan</h4>
+                <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">Coba gunakan kata kunci pencarian yang lain atau reset filter pencarian Anda.</p>
+                <button onclick="resetFilters()" class="mt-4 px-4 py-2 bg-brand-600 text-white text-sm font-bold rounded-xl shadow-md hover:bg-brand-700 transition">
+                    Reset Pencarian & Filter
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 2: KUIS INTERAKTIF                                   -->
+        <!-- ========================================================= -->
+        <section id="view-kuis" class="hidden space-y-6">
+            <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+                <!-- Setup Kuis -->
+                <div id="quiz-setup-card" class="space-y-6">
+                    <div>
+                        <div class="inline-flex items-center gap-1.5 bg-brand-50 text-brand-700 px-3 py-1 rounded-full text-xs font-bold mb-2">
+                            <i class="ph-fill ph-exam"></i>
+                            <span>Latihan Soal & Evaluasi Mandiri</span>
+                        </div>
+                        <h3 class="font-display font-extrabold text-xl sm:text-2xl text-slate-900">Kuis Interaktif IPS Pintar</h3>
+                        <p class="text-sm text-slate-500 mt-1">Uji pemahamanmu dengan soal-soal HOTS/AKM lengkap beserta pembahasan pedagogis.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Pilih Jenjang Kelas:</label>
+                            <select id="quiz-grade-select" onchange="updateQuizThemeOptions()"
+                                class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                <option value="all">Semua Kelas (7 & 8)</option>
+                                <option value="7">Kelas 7</option>
+                                <option value="8">Kelas 8</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Pilih Tema Materi:</label>
+                            <select id="quiz-theme-select"
+                                class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                <option value="all">Semua Tema (Bank 40 Soal)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Jumlah Soal:</label>
+                            <select id="quiz-count-select"
+                                class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                <option value="5">5 Soal Cepat</option>
+                                <option value="10" selected>10 Soal Standar</option>
+                                <option value="20">20 Soal Latihan</option>
+                                <option value="all">Semua Soal Tersedia</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="pt-2">
+                        <button onclick="startQuiz()"
+                            class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-gradient-to-r from-brand-600 to-emerald-600 hover:from-brand-700 hover:to-emerald-700 text-white font-display font-bold text-sm shadow-lg shadow-brand-600/20 transition flex items-center justify-center gap-2">
+                            <i class="ph-bold ph-play-circle text-xl"></i>
+                            <span>Mulai Kuis Sekarang</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Area Aktif Kuis -->
+                <div id="quiz-active-area" class="hidden space-y-6">
+                    <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                        <div>
+                            <span id="quiz-counter" class="text-xs font-bold uppercase tracking-wider text-brand-600 bg-brand-50 px-3 py-1 rounded-full">Soal 1 dari 10</span>
+                            <h4 id="quiz-score-live" class="text-xs font-bold text-slate-500 mt-1.5">Benar: 0</h4>
+                        </div>
+                        <button onclick="exitQuiz()" class="text-xs font-semibold text-slate-500 hover:text-rose-600 transition flex items-center gap-1">
+                            <i class="ph-bold ph-x text-base"></i>
+                            <span>Keluar Kuis</span>
+                        </button>
+                    </div>
+
+                    <!-- Progress Bar Kuis -->
+                    <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                        <div id="quiz-progress-bar" class="h-full bg-brand-600 transition-all duration-300" style="width: 10%"></div>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center gap-2 mb-2">
+                            <span id="quiz-q-badge-grade" class="text-[11px] font-bold px-2.5 py-0.5 rounded bg-brand-50 text-brand-700">Kelas 7</span>
+                            <span id="quiz-q-badge-theme" class="text-xs font-semibold text-slate-500">Tema 01</span>
+                        </div>
+                        <h4 id="quiz-question-text" class="font-display font-extrabold text-lg sm:text-xl text-slate-900 leading-snug">
+                            Pertanyaan kuis akan muncul di sini...
+                        </h4>
+                    </div>
+
+                    <!-- Pilihan Ganda -->
+                    <div id="quiz-options-container" class="space-y-3">
+                        <!-- Opsi dirender dinamis -->
+                    </div>
+
+                    <!-- Feedback & Pembahasan Box -->
+                    <div id="quiz-feedback-box" class="hidden p-5 rounded-xl border">
+                        <div id="quiz-feedback-title" class="font-display font-bold text-base mb-1">Judul Umpan Balik</div>
+                        <p id="quiz-feedback-explanation" class="text-xs sm:text-sm leading-relaxed text-slate-700">Penjelasan pembahasan soal.</p>
+                    </div>
+
+                    <div class="flex justify-end pt-2">
+                        <button id="quiz-next-btn" onclick="nextQuizQuestion()" class="hidden px-6 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md transition flex items-center gap-2">
+                            <span>Soal Berikutnya</span>
+                            <i class="ph-bold ph-arrow-right text-base"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Area Hasil Kuis -->
+                <div id="quiz-result-area" class="hidden text-center py-8 space-y-6">
+                    <div class="w-20 h-20 rounded-3xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto text-4xl shadow-inner">
+                        <i class="ph-fill ph-trophy"></i>
+                    </div>
+                    <div>
+                        <h3 id="result-headline" class="font-display font-extrabold text-2xl text-slate-900">Kuis Selesai!</h3>
+                        <p id="result-subtext" class="text-sm text-slate-500 mt-1 max-w-md mx-auto">Hebat! Kamu telah menyelesaikan kuis dengan sangat baik.</p>
+                    </div>
+
+                    <div class="inline-flex items-center justify-center gap-6 bg-slate-50 border border-slate-200 px-8 py-4 rounded-2xl">
+                        <div>
+                            <p class="text-xs font-semibold text-slate-400 uppercase">Skor Akhir</p>
+                            <p id="result-score-final" class="font-display font-extrabold text-3xl text-brand-600">85</p>
+                        </div>
+                        <div class="w-px h-10 bg-slate-200"></div>
+                        <div>
+                            <p class="text-xs font-semibold text-slate-400 uppercase">Jawaban Benar</p>
+                            <p class="font-display font-extrabold text-3xl text-emerald-600"><span id="result-correct-count">8</span>/<span id="result-total-count">10</span></p>
+                        </div>
+                        <div class="w-px h-10 bg-slate-200"></div>
+                        <div>
+                            <p class="text-xs font-semibold text-slate-400 uppercase">Keliru</p>
+                            <p id="result-wrong-count" class="font-display font-extrabold text-3xl text-rose-500">2</p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-center gap-3 pt-4">
+                        <button onclick="restartSameQuiz()" class="px-6 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md transition flex items-center gap-2">
+                            <i class="ph-bold ph-arrow-counter-clockwise text-base"></i>
+                            <span>Ulangi Kuis Ini</span>
+                        </button>
+                        <button onclick="exitQuiz()" class="px-6 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
+                            Pengaturan Kuis
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 3: BANK SOAL                                         -->
+        <!-- ========================================================= -->
+        <section id="view-bank-soal" class="hidden space-y-6">
+            <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+                    <div>
+                        <div class="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full text-xs font-bold mb-2">
+                            <i class="ph-fill ph-list-checks"></i>
+                            <span>Arsip Soal Lengkap + Pembahasan</span>
+                        </div>
+                        <h3 class="font-display font-extrabold text-xl sm:text-2xl text-slate-900">Bank Soal Kurikulum Merdeka (40 Soal)</h3>
+                        <p class="text-sm text-slate-500 mt-0.5">Pelajari seluruh soal pilihan ganda lengkap dengan kunci jawaban dan pembahasan pedagogisnya.</p>
+                    </div>
+
+                    <!-- Filter Bank Soal -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="bank-grade-filter" onchange="renderBankSoal()"
+                            class="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <option value="all">Semua Kelas</option>
+                            <option value="7">Kelas 7</option>
+                            <option value="8">Kelas 8</option>
+                        </select>
+                        <select id="bank-theme-filter" onchange="renderBankSoal()"
+                            class="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <option value="all">Semua Tema</option>
+                            <option value="k7-t1">K7 - Tema 01</option>
+                            <option value="k7-t2">K7 - Tema 02</option>
+                            <option value="k7-t3">K7 - Tema 03</option>
+                            <option value="k7-t4">K7 - Tema 04</option>
+                            <option value="k8-t1">K8 - Tema 01</option>
+                            <option value="k8-t2">K8 - Tema 02</option>
+                            <option value="k8-t3">K8 - Tema 03</option>
+                            <option value="k8-t4">K8 - Tema 04</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Daftar Soal -->
+                <div id="bank-soal-list" class="space-y-6">
+                    <!-- Dirender dinamis -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- MODAL DETAIL MATERI TEMA (FORMAT SLIDE)                   -->
+    <!-- ========================================================= -->
+    <div id="material-modal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/60 backdrop-blur-sm p-3 sm:p-6 flex items-center justify-center">
+        <div class="bg-white w-full max-w-4xl rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-auto max-h-[90vh] flex flex-col fade-in">
+            <!-- Modal Header -->
+            <div id="modal-header-bg" class="px-6 py-5 bg-gradient-to-r from-brand-600 to-brand-700 text-white flex items-start justify-between gap-4 shrink-0">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                        <span id="modal-grade-badge" class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-white/20">Kelas 7</span>
+                        <span id="modal-theme-num" class="text-xs font-semibold text-brand-100">Tema 01</span>
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-400/20 text-amber-200 border border-amber-300/30">Kurikulum Merdeka</span>
+                    </div>
+                    <h3 id="modal-title" class="font-display font-extrabold text-xl sm:text-2xl leading-snug">Judul Tema</h3>
+                </div>
+                <button onclick="closeMaterialModal()" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 text-white transition shrink-0">
+                    <i class="ph-bold ph-x text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Slide Progress & Navigation Top Bar -->
+            <div class="bg-slate-100 px-6 py-3 border-b border-slate-200 flex items-center justify-between gap-4 shrink-0">
+                <div class="flex items-center gap-2">
+                    <span id="slide-counter-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-brand-600 text-white">Slide 1 dari 4</span>
+                    <span id="slide-title-indicator" class="text-xs font-semibold text-slate-600 hidden sm:inline-block truncate max-w-xs">Sub-judul</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button onclick="prevSlide()" id="slide-prev-btn" class="p-2 rounded-xl bg-white hover:bg-slate-200 text-slate-700 font-bold text-xs border border-slate-300 transition flex items-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed">
+                        <i class="ph-bold ph-arrow-left text-sm"></i>
+                        <span class="hidden sm:inline">Sebelumnya</span>
+                    </button>
+                    <button onclick="nextSlide()" id="slide-next-btn" class="p-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs transition flex items-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed">
+                        <span class="hidden sm:inline">Selanjutnya</span>
+                        <i class="ph-bold ph-arrow-right text-sm"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Modal Body (Slide Content Area) -->
+            <div id="modal-slide-container" class="p-6 sm:p-8 overflow-y-auto space-y-6 text-slate-700 flex-1">
+                <!-- Dirender dinamis per slide -->
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
+                <div class="flex items-center gap-2 w-full sm:w-auto">
+                    <button id="modal-complete-btn" onclick="toggleThemeCompleteFromModal()"
+                        class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl font-bold text-sm transition flex items-center justify-center gap-2 border">
+                        <i class="ph-bold ph-check-circle text-lg"></i>
+                        <span>Tandai Selesai</span>
+                    </button>
+                    <button id="modal-tts-btn" onclick="toggleAudioNarration()"
+                        class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-gradient-to-r from-brand-600 to-emerald-600 hover:from-brand-700 hover:to-emerald-700 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
+                        <i id="tts-icon" class="ph-bold ph-speaker-high text-lg"></i>
+                        <span id="tts-text">Dengar Suara AI</span>
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2 w-full sm:w-auto">
+                    <button id="modal-practice-btn" onclick="practiceThisTheme()"
+                        class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-amber-950 font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
+                        <i class="ph-bold ph-exam text-lg"></i>
+                        <span>Latihan Soal</span>
+                    </button>
+                    <button onclick="closeMaterialModal()" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-sm transition">
+                        Tutup
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Toast / Message Box (Pengganti alert) -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-4 opacity-0">
+        <div class="bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl border border-slate-700 flex items-center gap-3 text-sm font-medium">
+            <i id="toast-icon" class="ph-fill ph-check-circle text-emerald-400 text-xl"></i>
+            <span id="toast-message">Pesan notifikasi</span>
+        </div>
+    </div>
+
+    <!-- Custom Confirm Modal (Pengganti confirm()) -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm p-4 flex items-center justify-center">
+        <div class="bg-white max-w-md w-full rounded-2xl p-6 shadow-2xl border border-slate-200 fade-in">
+            <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mb-4">
+                <i class="ph-bold ph-warning-circle text-2xl"></i>
+            </div>
+            <h4 class="font-display font-bold text-lg text-slate-900">Reset Progres & Skor Belajar?</h4>
+            <p class="text-sm text-slate-600 mt-1">Semua tanda selesai pada 8 tema pembelajaran dan catatan skor kuis terbaik akan dikembalikan ke awal. Apakah kamu yakin?</p>
+            <div class="mt-6 flex items-center justify-end gap-2">
+                <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm">Batal</button>
+                <button onclick="executeResetProgress()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm">Ya, Reset Semua</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                <span class="font-display font-bold text-slate-800">© 2026 IPS Pintar SMP</span>
+                <span>•</span>
+                <span class="font-semibold text-brand-700">Dikembangkan oleh Haical Putra Firdaus</span>
+                <span>•</span>
+                <span>Kurikulum Merdeka (Kelas 7 & 8)</span>
+            </div>
+            <p class="font-medium text-slate-600">Semoga makin jago IPS dan nilainya cetar!</p>
+        </div>
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- DATABASE MATERI, SOAL & LOGIKA APLIKASI                   -->
+    <!-- ========================================================= -->
+    <script>
+        // 1. DATA MATERI LENGKAP & PANJANG (KURIKULUM MERDEKA KELAS 7 & 8)
+        const ipsThemes = [
+            // ================= KELAS 7 =================
+            {
+                id: 'k7-t1',
+                grade: 7,
+                themeNumber: 'Tema 01',
+                title: 'Keluarga Awal Kehidupan',
+                icon: 'ph-house-line',
+                accentColor: 'brand',
+                cpTp: 'Peserta didik mampu memahami keberadaan diri dan keluarga di tengah lingkungan sosial, menganalisis lokasi tempat tinggal melalui peta, memahami proses sosialisasi, serta menerapkan skala prioritas dalam memenuhi kebutuhan.',
+                summary: 'Mempelajari silsilah keluarga, lokasi absolut vs relatif, komponen peta, sosialisasi nilai & norma, sampai trik mengatasi kelangkaan dengan skala prioritas.',
+                tags: ['Silsilah & Lokasi', 'Komponen Peta', 'Sosialisasi & Norma', 'Skala Prioritas'],
+                keyPoints: [
+                    'Unsur sejarah meliputi manusia, ruang, dan waktu yang saling nyambung.',
+                    'Lokasi absolut itu tetap (koordinat lintang-bujur), sedangkan lokasi relatif bisa berubah sesuai lingkungan sekitarnya.',
+                    'Peta wajib punya komponen lengkap biar nggak tersesat: judul, skala, arah angin, simbol, dan legenda.',
+                    'Kelangkaan diatasi dengan menyusun skala prioritas agar nggak boncos.'
+                ],
+                subtopics: [
+                    {
+                        heading: 'A. Keberadaan Diri dan Keluarga (Silsilah, Lokasi Absolut & Relatif)',
+                        content: 'Halo teman-teman! Kalau kita ngomongin awal kehidupan, semuanya pasti bermula dari keluarga. Keluarga itu ibarat miniatur masyarakat terkecil tempat pertama kalinya kita diajarin cara ngobrol, sopan santun, sampai ngenalin silsilah leluhur kita. Dalam ilmu IPS, segala peristiwa di muka bumi ini selalu terikat sama tiga unsur sakral: Manusia (pelaku sejarah), Ruang (tempat kejadian), dan Waktu (kapan peristiwa itu terjadi). Ketiganya nggak bisa dipisahin!\n\nSelain itu, buat nentuin posisi tempat tinggal kita, ilmu geografi ngenalin dua konsep penting:\n1. Lokasi Absolut: Letak suatu wilayah berdasarkan garis lintang dan garis bujur yang sifatnya mutlak dan nggak bakal pernah berubah (contoh: koordinat astronomis suatu kota).\n2. Lokasi Relatif: Posisi suatu tempat dilihat dari objek lain di sekitarnya yang sifatnya bisa berubah-ubah (contoh: "rumahku berada di sebelah mall besar dan di depan halte bus utama"). Konsep ini ngebantu banget waktu kita lagi nyari alamat atau ngebaca peta.\n\nDalam dinamika keluarga, kita juga belajar bagaimana peran silsilah keluarga membentuk identitas sosial kita di tengah masyarakat luas.'
+                    },
+                    {
+                        heading: 'B. Mengenal Lokasi Tempat Tinggal (Peta, Komponen Peta, Letak Geografis & Astronomis)',
+                        content: 'Pernah nggak sih kalian merhatiin peta dunia atau atlas? Peta itu adalah gambaran permukaan bumi pada bidang datar yang diperkecil pakai skala tertentu. Supaya peta nggak menyesatkan, peta wajib punya komponen lengkap: Judul Peta (biar tahu peta apa yang kita baca), Skala (perbandingan jarak di peta dan di lapangan), Orientasi/Arah Mata Angin (petunjuk utara-selatan), Simbol Peta (lambang gunung, sungai, jalan), Legenda (keterangan arti simbol), serta Garis Astronomis (garis lintang dan bujur).\n\nNah, kalau diliat dari letak astronomisnya, Indonesia terletak di antara 6° LU – 11° LS dan 95° BT – 141° BT. Letak ini bikin Indonesia dapet iklim tropis yang seger, punya hutan hujan lebat, dan dibagi jadi 3 zona waktu (WIB, WITA, WIT).\n\nSedangkan secara geografis, posisi Indonesia super strategis banget karena diapit dua benua besar (Asia dan Australia) serta dua samudra raya (Hindia dan Pasifik). Posisi silang dunia ini bikin Indonesia jadi jalur pelayaran dan perdagangan internasional yang sangat ramai sejak ribuan tahun lalu!'
+                    },
+                    {
+                        heading: 'C. Sosialisasi dalam Masyarakat (Nilai dan Norma, Interaksi Sosial, Lembaga Sosial)',
+                        content: 'Manusia itu makhluk sosial yang nggak bisa hidup sendirian. Makanya kita butuh proses sosialisasi, yaitu proses seumur hidup di mana kita belajar ngenalin nilai (ukuran kepantasan/sesuatu yang dianggap baik atau buruk oleh masyarakat) dan norma (aturan main atau kaidah sosial yang ngatur perilaku kita sehari-hari):\n- Cara (Usage): norma dengan sanksi ringan jika dilanggar.\n- Kebiasaan (Folkways): perbuatan berulang yang dianggap biasa.\n- Tata Kelakuan (Mores): aturan kelakuan yang mencerminkan sifat, misal larangan mencuri.\n- Hukum (Laws): aturan tertulis resmi dengan sanksi tegas dari aparat.\n\nDari interaksi sosial yang terus menerus ini, terbentuklah lembaga sosial (social institutions) yang fungsinya menjaga keteraturan hidup masyarakat: Lembaga Keluarga, Agama, Ekonomi, Pendidikan, dan Politik.'
+                    },
+                    {
+                        heading: 'D. Aktivitas Memenuhi Kebutuhan (Kebutuhan Manusia, Kelangkaan, Skala Prioritas)',
+                        content: 'Pernah nggak kalian pengen punya HP baru, sepatu branded, baju kekinian, tapi uang saku pas-pasan? Itulah realita hidup! Kebutuhan manusia itu sifatnya tidak terbatas (mulai dari kebutuhan primer/pokok sandang-pangan-papan, sekunder/pelengkap, sampai tersier/mewah). Sayangnya, alat pemuas kebutuhan alias sumber daya alam di bumi ini jumlahnya terbatas.\n\nKetidakseimbangan antara kebutuhan yang tak terbatas dengan sumber daya yang terbatas ini dinamakan Kelangkaan (Scarcity). Cara ampuh buat ngatasin kelangkaan supaya kita nggak boncos adalah dengan menyusun Skala Prioritas kebutuhan—mendahulukan apa yang paling penting dan mendesak, serta memperhitungkan biaya peluang (opportunity cost) dari pilihan terbaik yang harus kita korbankan.'
+                    }
+                ]
+            },
+            {
+                id: 'k7-t2',
+                grade: 7,
+                themeNumber: 'Tema 02',
+                title: 'Keberagaman Lingkungan Sekitar',
+                icon: 'ph-tree',
+                accentColor: 'brand',
+                cpTp: 'Peserta didik mampu menganalisis dinamika interaksi manusia dengan lingkungan alam, membiasakan pelestarian sumber daya udara, air, dan tanah, memahami periodisasi masa praaksara, serta menerapkan prinsip pembangunan berkelanjutan.',
+                summary: 'Mengkaji interaksi manusia dengan alam, cara melestarikan lingkungan, jejak masa praaksara (Paleolitikum sampai Perundagian), dan konsep pembangunan berkelanjutan (SDGs).',
+                tags: ['Pelestarian Lingkungan', 'Masa Praaksara', 'Leluhur Bangsa', 'SDGs'],
+                keyPoints: [
+                    'Pencemaran udara, air, dan tanah harus dilawan dengan aksi nyata seperti reboisasi dan biopori.',
+                    'Periodisasi masa praaksara: Paleolitikum, Mesolitikum, Neolitikum, Megalitikum, dan Zaman Logam (Perundagian).',
+                    'Nenek moyang bangsa Indonesia datang lewat migrasi Proto Melayu, Deutro Melayu, dan Melanesoid.',
+                    'Pembangunan berkelanjutan (SDGs) itu penting banget biar generasi masa depan nggak ikut nanggung beban.'
+                ],
+                subtopics: [
+                    {
+                        heading: 'A. Berkenalan dengan Lingkungan Sekitar (Pencemaran & Dinamika Interaksi Alam)',
+                        content: 'Lingkungan hidup kita itu tersusun atas dua komponen utama yang saling berinteraksi erat: komponen biotik (segala makhluk hidup seperti manusia, hewan, dan tumbuhan) serta komponen abiotik (benda mati seperti tanah, air, udara, dan cahaya matahari). Manusia selalu bergantung pada alam untuk bertahan hidup.\n\nSayangnya, interaksi ini sering kebablasan dan merusak alam! Akibatnya timbul pencemaran lingkungan yang ngeri banget:\n1. Pencemaran Udara: Dari gas buang pabrik dan asap kendaraan bermotor yang memicu pemanasan global.\n2. Pencemaran Air: Akibat limbah deterjen rumah tangga dan limbah pabrik kimia beracun.\n3. Pencemaran Tanah: Gara-gara sampah plastik dan bahan anorganik yang butuh ratusan tahun buat terurai di dalam tanah.'
+                    },
+                    {
+                        heading: 'B. Membiasakan Diri untuk Melestarikan Lingkungan (Pelestarian Udara, Air, Tanah)',
+                        content: 'Supaya bumi kita nggak berubah jadi planet yang gersang dan penuh sampah, kita wajib banget nerapin aksi pelestarian lingkungan sejak sekarang! Beberapa langkah keren yang bisa kita lakuin antara lain:\n- Melestarikan Udara: Menanam pohon di sekitar rumah, melakukan uji emisi kendaraan rutin, dan mengurangi penggunaan kendaraan pribadi.\n- Melestarikan Air: Membuat lubang biopori, sumur resapan, dan tidak membuang sampah sembarangan ke sungai.\n- Melestarikan Tanah: Menerapkan sistem terasering di lahan miring serta mengaplikasikan prinsip 3R (Reduce, Reuse, Recycle).'
+                    },
+                    {
+                        heading: 'C. Pembiasaan Diri dalam Kebutuhan (Masa Praaksara & Leluhur Bangsa Indonesia)',
+                        content: 'Sebelum manusia kenal tulisan (Masa Praaksara), nenek moyang kita ngelewatin perjalanan hidup yang dibagi jadi 5 zaman berdasarkan alat kebudayaannya:\n1. Paleolitikum (Zaman Batu Tua): Hidup nomaden (pindah-pindah), berburu, dan meramu pakai alat batu kasar.\n2. Mesolitikum (Zaman Batu Tengah): Mulai tinggal di gua (abris sous roche) dan meninggalkan sampah dapur purba (kjokkenmoddinger).\n3. Neolitikum (Zaman Batu Muda): Revolusi besar! Manusia mulai hidup menetap (sedenter) dan bercocok tanam (food producing).\n4. Megalitikum (Zaman Batu Besar): Membangun bangunan pemujaan roh leluhur seperti menhir, dolmen, sarkofagus, dan punden berundak.\n5. Zaman Logam / Perundagian: Sudah mahir mengolah perunggu dan besi.\n\nNenek moyang bangsa Indonesia datang lewat gelombang migrasi besar: Bangsa Melanesoid, Proto Melayu (Melayu Tua), dan Deutro Melayu (Melayu Muda).'
+                    },
+                    {
+                        heading: 'D. Pembangunan Berkelanjutan dan Kelangkaan (Karakteristik & SDGs)',
+                        content: 'Pembangunan berkelanjutan (sustainable development) adalah konsep pembangunan yang memenuhi kebutuhan generasi sekarang tanpa mengorbankan hak generasi masa depan. Konsep ini dirangkum oleh PBB dalam 17 pilar SDGs (Sustainable Development Goals) yang mengatur keseimbangan antara pertumbuhan ekonomi, keadilan sosial, dan kelestarian ekologi bumi.'
+                    }
+                ]
+            },
+            {
+                id: 'k7-t3',
+                grade: 7,
+                themeNumber: 'Tema 03',
+                title: 'Potensi Ekonomi Lingkungan',
+                icon: 'ph-coins',
+                accentColor: 'brand',
+                cpTp: 'Peserta didik mampu menganalisis perubahan potensi sumber daya alam, memahami perkembangan masyarakat pada masa Hindu-Buddha dan Kesultanan Islam, serta menjelaskan kegiatan ekonomi, mekanisme pasar, dan struktur sosial.',
+                summary: 'Menelusuri potensi SDA hutan & tambang, sejarah kerajaan Hindu-Buddha & Islam, kegiatan ekonomi, terbentuknya harga pasar, serta stratifikasi & diferensiasi sosial.',
+                tags: ['Potensi SDA', 'Hindu-Buddha & Islam', 'Kegiatan Ekonomi', 'Stratifikasi & Diferensiasi'],
+                keyPoints: [
+                    'SDA Indonesia melimpah dari hasil hutan, barang tambang golongan A, B, C, sampai kekayaan maritim.',
+                    'Kerajaan Hindu-Buddha (Kutai, Sriwijaya, Majapahit) dan Kesultanan Islam (Samudra Pasai, Demak, Ternate-Tidore) sukses menguasai jalur perdagangan maritim.',
+                    'Harga keseimbangan di pasar kebentuk pas jumlah permintaan (demand) klop sama penawaran (supply).',
+                    'Diferensiasi sosial itu perbedaan horizontal (suku, agama), sedangkan stratifikasi itu pelapisan vertikal (kekayaan, kekuasaan).'
+                ],
+                subtopics: [
+                    {
+                        heading: 'A. Perubahan Potensi Sumber Daya Alam (Hutan, Tambang, Kemaritiman)',
+                        content: 'Indonesia dikenal sebagai negara megabiodiversitas karena kekayaan alamnya yang luar biasa melimpah. Potensi SDA kita dibagi jadi:\n1. Hutan: Berfungsi sebagai paru-paru dunia sekaligus sumber kayu, rotan, dan obat-obatan (ada hutan produksi, hutan lindung, dan hutan konservasi).\n2. Barang Tambang: Bahan galian strategis golongan A (minyak bumi, batu bara), golongan B (emas, tembaga), dan golongan C (pasir, batu).\n3. Potensi Maritim: Kekayaan laut, ikan, terumbu karang, dan energi kelautan yang sangat luas.'
+                    },
+                    {
+                        heading: 'B. Aktivitas Kehidupan Masyarakat Masa Lalu (Masa Hindu-Buddha & Kesultanan Islam)',
+                        content: 'Masuknya pengaruh kebudayaan India ke Nusantara lewat jalur perdagangan membawa berkah lahirnya kerajaan-kerajaan bercorak Hindu-Buddha yang megah:\n- Kerajaan Kutai di Kalimantan Timur (tertua).\n- Kerajaan Sriwijaya di Sumatra (pusat maritim & Buddha terbesar).\n- Kerajaan Majapahit di Jawa Timur (terkenal dengan Sumpah Palapa Patih Gajah Mada).\n\nBeberapa abad kemudian, jalur rempah Nusantara kedatangan para pedagang muslim dari Gujarat, Persia, dan Arab, memicu lahirnya Kesultanan Islam pertama seperti Samudra Pasai, Demak, Mataram Islam, hingga Kesultanan Ternate dan Tidore di Maluku.'
+                    },
+                    {
+                        heading: 'C. Kegiatan Ekonomi (Produksi, Distribusi, Konsumsi, Pelaku Ekonomi)',
+                        content: 'Dalam keseharian, manusia selalu terlibat dalam kegiatan ekonomi:\n1. Produksi: Kegiatan menghasilkan atau menambah nilai guna barang/jasa.\n2. Distribusi: Kegiatan menyalurkan barang dari produsen ke tangan konsumen.\n3. Konsumsi: Kegiatan menghabiskan atau mengurangi nilai guna suatu barang/jasa.\n\nPelaku ekonomi yang menjalankan roda perekonomian nasional terdiri atas 4 pilar utama: Rumah Tangga Keluarga/Konsumen (RTK), Rumah Tangga Perusahaan/Produsen (RTP), Pemerintah, dan Masyarakat Luar Negeri.'
+                    },
+                    {
+                        heading: 'D. Peran Masyarakat dalam Rantai Ekonomi (Permintaan, Penawaran, Status, Stratifikasi & Diferensiasi)',
+                        content: 'Di pasar, harga barang ditentukan oleh interaksi antara Permintaan (Demand) dari pembeli dan Penawaran (Supply) dari penjual. Jika permintaan melonjak tapi barang langka, harga otomatis naik sampai ketemu titik keseimbangan pasar.\n\nSementara itu di tengah masyarakat, kita mengenal Stratifikasi Sosial (pelapisan vertikal berdasarkan kekayaan atau kekuasaan) dan Diferensiasi Sosial (pengelompokan horizontal setara berdasarkan suku bangsa, agama, ras, dan profesi).'
+                    }
+                ]
+            },
+            {
+                id: 'k7-t4',
+                grade: 7,
+                themeNumber: 'Tema 04',
+                title: 'Pemberdayaan Masyarakat',
+                icon: 'ph-users-three',
+                accentColor: 'brand',
+                cpTp: 'Peserta didik mampu menganalisis keragaman sosial budaya masyarakat Indonesia, mengidentifikasi permasalahan sosial budaya beserta solusinya, menerapkan literasi keuangan (uang, tabungan, investasi), serta memahami peran komunitas dalam pemberdayaan masyarakat.',
+                summary: 'Mengkaji faktor keragaman budaya, masalah sosial seperti kemiskinan & kesenjangan, literasi keuangan (mengatur uang & investasi), serta aksi keren komunitas lokal.',
+                tags: ['Keragaman Budaya', 'Kesenjangan & Kemiskinan', 'Literasi Keuangan', 'Komunitas Lokal'],
+                keyPoints: [
+                    'Kepulauan Nusantara bikin budaya kita super beragam akibat isolasi geografis dan jalur perdagangan dunia.',
+                    'Pahlawan lokal kayak Laksamana Keumalahayati menginspirasi cara menyelesaikan masalah sosial.',
+                    'Literasi keuangan ngajarin kita cara atur uang, rajin menabung, dan pinter milih investasi yang legal & logis.',
+                    'Komunitas lokal jadi motor penggerak pemberdayaan warga biar mandiri secara ekonomi.'
+                ],
+                subtopics: [
+                    {
+                        heading: 'A. Keragaman Sosial Budaya di Masyarakat (Faktor Geografis & Jenis Keragaman)',
+                        content: 'Kenapa sih suku, bahasa, dan adat istiadat di Indonesia itu beda-beda banget tiap daerah? Jawabannya karena Indonesia adalah negara kepulauan (archipelago). Kondisi ini dulu bikin tiap wilayah seolah terisolasi secara alami, sehingga tiap kelompok masyarakat mengembangkan budaya khasnya masing-masing. Ditambah lagi, letak strategis Indonesia sebagai jalur pelayaran dunia membuat masuknya berbagai budaya luar yang berbaur secara harmonis.'
+                    },
+                    {
+                        heading: 'B. Permasalahan Kehidupan Sosial Budaya',
+                        content: 'Dinamika kehidupan sosial tidak selalu berjalan mulus. Ada kalanya timbul masalah sosial seperti kerusakan lingkungan akibat keserakahan manusia, kesenjangan sosial antara si kaya dan si miskin, serta kemiskinan struktural yang diakibatkan oleh hambatan akses terhadap sistem dan kebijakan ekonomi. Tokoh-tokoh pahlawan lokal seperti Ratu Kalinyamat atau Laksamana Keumalahayati mengajari kita arti ketangguhan dalam menghadapi berbagai krisis.'
+                    },
+                    {
+                        heading: 'C. Pemberdayaan Masyarakat (Uang, Pendapatan, Tabungan, Investasi, Literasi Keuangan)',
+                        content: 'Pemberdayaan masyarakat bertujuan membuat warga mandiri secara ekonomi dan sosial. Agar masa depan finansial kalian aman, penting banget memiliki Literasi Keuangan yang baik:\n- Paham fungsi uang sebagai alat tukar sah.\n- Bijak menyisihkan pendapatan untuk tabungan darurat.\n- Cerdas memilih instrumen investasi yang aman (pastikan legalitasnya di OJK dan logis keuntungannya, hindari investasi bodong!).'
+                    },
+                    {
+                        heading: 'D. Peran Komunitas Kehidupan Masyarakat (Komunitas Lokal & Pemberdayaan)',
+                        content: 'Komunitas lokal—seperti bank sampah keliling, karang taruna, atau kelompok wirausaha desa—memegang peranan sangat krusial. Mereka menjadi wadah gotong royong warga untuk memecahkan masalah bersama, melatih keterampilan kerja, mengolah potensi lokal, dan meningkatkan kesejahteraan ekonomi secara mandiri.'
+                    }
+                ]
+            },
+
+            // ================= KELAS 8 (SESUAI KISI-KISI) =================
+            {
+                id: 'k8-t1',
+                grade: 8,
+                themeNumber: 'Tema 01',
+                title: 'Kondisi Geografis dan Pelestarian Sumber Daya Alam',
+                icon: 'ph-mountains',
+                accentColor: 'emerald',
+                cpTp: 'Peserta didik mampu menganalisis keragaman alam Indonesia akibat proses geografis dan geologis, merancang pemanfaatan serta pelestarian SDA, menganalisis kualitas SDM (piramida penduduk, bonus demografi, IPM), mengevaluasi peran lembaga sosial, serta menelaah interaksi dengan bangsa asing pada masa lalu.',
+                summary: 'Kupas tuntas letak geologis & iklim muson, pelestarian SDA (reboisasi, terasering, reklamasi), kualitas SDM (bonus demografi, IPM), sampai jalur rempah & masuknya Hindu-Buddha.',
+                tags: ['Letak Geologis & Muson', 'Pelestarian SDA', 'Bonus Demografi & IPM', 'Jalur Rempah & Hindu-Buddha'],
+                keyPoints: [
+                    'Pertemuan 3 lempeng tektonik bikin tanah Indonesia subur tapi rawan gempa, sementara angin muson barat & timur ngatur musim hujan-kemarau.',
+                    'Pemanfaatan SDA harus pakai prinsip ekoefisiensi agar bumi nggak boncos.',
+                    'Bonus demografi terjadi saat usia produktif (15-64 tahun) melimpah ruah dibanding usia non-produktif.',
+                    'Jalur rempah maritim menghubungkan Nusantara dengan pedagang India & Tiongkok, memicu lahirnya kerajaan Hindu-Buddha.'
+                ],
+                subtopics: [
+                    {
+                        heading: 'A. Kondisi Geografis Indonesia (Astronomis, Geografis, Geologis, Iklim Muson, Flora-Fauna)',
+                        content: 'Secara astronomis Indonesia terletak di 6° LU – 11° LS & 95° BT – 141° BT. Secara geologis, Indonesia berada di titik pertemuan tiga lempeng tektonik besar dunia (Lempeng Eurasia, Indo-Australia, dan Pasifik), yang membuat wilayah kita sangat kaya akan tanah vulkanik subur namun juga rawan gempa bumi dan letusan gunung berapi.\n\nSistem angin muson juga sangat menentukan iklim kita: Angin Muson Barat (Oktober–April) membawa uap air melimpah dari Asia sehingga terjadi musim hujan; sebaliknya Angin Muson Timur (April–Oktober) membawa udara kering dari Australia. Terkait flora dan fauna, persebarannya dibatasi oleh Garis Wallace dan Garis Weber menjadi Tipe Asiatis di barat, Tipe Australis di timur, dan Tipe Peralihan di tengah.'
+                    },
+                    {
+                        heading: 'B. Pelestarian Sumber Daya Alam (Jenis SDA, Kerusakan Lingkungan, Upaya Konservasi)',
+                        content: 'Sumber Daya Alam (SDA) dibedakan menjadi SDA yang dapat diperbarui (seperti air, tanah, hutan) dan SDA yang tidak dapat diperbarui (seperti minyak bumi dan batu bara). Sayangnya, eksploitasi berlebihan dan aktivitas merusak seperti pembakaran hutan, bom ikan, serta pukat harimau telah merusak ekosistem.\n\nUpaya pelestarian yang wajib digalakkan meliputi: 1) Reboisasi (menanam kembali hutan gundul); 2) Reklamasi (memulihkan lahan bekas tambang); 3) Terasering (sengkedan di lereng bukit untuk mencegah erosi); 4) Pembangunan Berkelanjutan (SDGs) yang menjaga keseimbangan ekosistem dan ekonomi.'
+                    },
+                    {
+                        heading: 'C. Kualitas SDM & Kemajemukan Masyarakat Indonesia (Piramida Penduduk, Bonus Demografi, IPM)',
+                        content: 'Kualitas Sumber Daya Manusia (SDM) di suatu negara diukur menggunakan indikator Indeks Pembangunan Manusia (IPM) yang mencakup tiga pilar: kesehatan (umur harapan hidup), pendidikan (rata-rata lama sekolah), dan standar hidup layak (pengeluaran per kapita).\n\nStruktur umur penduduk digambarkan melalui Piramida Penduduk (Ekspansif, Stasioner, dan Konstruktif). Indonesia sendiri tengah memasuki era Bonus Demografi, di mana proporsi penduduk usia produktif (15–64 tahun) sangat melimpah jumlahnya dibanding usia non-produktif.'
+                    },
+                    {
+                        heading: 'D. Kemajemukan & Jalur Rempah Nusantara (Suku, Agama, Akulturasi, Teori Masuknya Hindu-Buddha)',
+                        content: 'Kekayaan maritim Nusantara sejak zaman dulu dilintasi oleh para pedagang dunia melalui Jalur Rempah. Pertemuan antarbangsa ini memicu proses akulturasi budaya yang luar biasa, seperti terlihat pada arsitektur Masjid Menara Kudus. Masuknya agama Hindu dan Buddha ke Nusantara dijelaskan melalui Teori Ksatria, Waisya, Brahmana, dan Teori Arus Balik.'
+                    }
+                ]
+            },
+            {
+                id: 'k8-t2',
+                grade: 8,
+                themeNumber: 'Tema 02',
+                title: 'Kemajemukan Masyarakat Indonesia',
+                icon: 'ph-users-three',
+                accentColor: 'emerald',
+                cpTp: 'Peserta didik mampu menganalisis mobilitas sosial, proses interaksi sosial dalam kemajemukan, akulturasi budaya Nusantara, serta dinamika perdagangan antarpulau.',
+                summary: 'Mengkaji mobilitas sosial (naik/turun jabatan), faktor penghambat kemajuan, akulturasi budaya, hingga perdagangan antarpulau.',
+                tags: ['Mobilitas Sosial', 'Akulturasi Budaya', 'Perdagangan Antarpulau'],
+                keyPoints: [
+                    'Mobilitas sosial vertikal naik (social climbing) bisa diraih lewat pendidikan dan kerja keras.',
+                    'Akulturasi budaya memadukan kebudayaan lokal dengan unsur luar tanpa ngerusak aslinya (contoh: Menara Kudus).',
+                    'Perdagangan antarpulau dipicu perbedaan potensi SDA dan disparitas harga antarwilayah.',
+                    'Sikap toleransi dan musyawarah mufakat jadi kunci ampuh merawat persatuan di tengah kemajemukan.'
+                ],
+                subtopics: [
+                    {
+                        heading: 'A. Dinamika Mobilitas Sosial (Pengertian, Bentuk, Saluran, Faktor Pendorong & Penghambat)',
+                        content: 'Mobilitas sosial adalah perpindahan posisi seseorang atau sekelompok orang dari suatu lapisan sosial ke lapisan sosial lainnya. Bentuknya meliputi Mobilitas Vertikal (naik jabatan / social climbing atau turun jabatan / social sinking), Mobilitas Horizontal (pindah kerja yang sederajat), dan Mobilitas Antargenerasi.\n\nSaluran mobilitas sosial yang paling ampuh adalah pendidikan, organisasi politik, dan lembaga ekonomi. Faktor pendorongnya adalah keinginan untuk maju, sementara faktor penghambat utamanya adalah kemiskinan dan diskriminasi.'
+                    },
+                    {
+                        heading: 'B. Kemajemukan & Akulturasi Budaya Nusantara (Suku, Rumah Adat, Akulturasi, Bhinneka Tunggal Ika)',
+                        content: 'Masyarakat Indonesia sangat majemuk, terdiri atas ratusan suku bangsa dengan ragam rumah adat khas seperti Rumah Gadang di Sumatra Barat, Honai di Papua, dan Tongkonan di Sulawesi Selatan. Interaksi budaya yang harmonis melahirkan akulturasi budaya tanpa menghilangkan keaslian budaya lokal. Semboyan Bhinneka Tunggal Ika yang tercantum pada lambang Garuda Pancasila menjadi pilar utama pemersatu bangsa.'
+                    },
+                    {
+                        heading: 'C. Perdagangan Antarpulau & Integrasi Nasional',
+                        content: 'Perdagangan antarpulau atau antarprovinsi terjadi karena adanya perbedaan potensi sumber daya alam dan tingkat harga antarwilayah. Aktivitas perdagangan ini memperkuat konektivitas nasional, meningkatkan pertumbuhan ekonomi, serta memperkokoh integrasi dan rasa persatuan bangsa.'
+                    }
+                ]
+            },
+            {
+                id: 'k8-t3',
+                grade: 8,
+                themeNumber: 'Tema 03',
+                title: 'Nasionalisme dan Jati Diri Bangsa',
+                icon: 'ph-flag',
+                accentColor: 'emerald',
+                cpTp: 'Peserta didik mampu menganalisis latar belakang kolonialisme dan imperialisme Barat, menelusuri pergerakan kebangsaan menuju kemerdekaan, mengevaluasi pemerataan pembangunan dan lembaga keuangan, serta memahami dinamika konflik dan integrasi sosial.',
+                summary: 'Mengkaji kedatangan bangsa Eropa (VOC, Tanam Paksa, Politik Etis), pergerakan nasional (Budi Utomo, Sumpah Pemuda), peran lembaga keuangan, hingga penyelesaian konflik sosial.',
+                tags: ['Kolonialisme & VOC', 'Pergerakan Nasional', 'Lembaga Keuangan', 'Konflik & Integrasi'],
+                keyPoints: [
+                    'Semboyan 3G (Gold, Glory, Gospel) memicu penjelajahan samudra hingga berdirinya VOC dan penderitaan Tanam Paksa.',
+                    'Politik Etis (edukasi) melahirkan kaum terpelajar yang mempelopori kebangkitan nasional (Budi Utomo, Sumpah Pemuda).',
+                    'Lembaga keuangan bank dan non-bank (seperti Pegadaian) jadi motor penggerak perekonomian warga.',
+                    'Konflik sosial diselesaikan lewat mediasi, arbitrase, atau ajudikasi untuk wujudkan integrasi sosial.'
+                ],
+                subtopics: [
+                    {
+                        heading: 'A. Penjelajahan Samudra & Imperialisme Barat di Indonesia',
+                        content: 'Jatuhnya kota Konstantinopel pada tahun 1453 dan semangat 3G (Gold, Glory, Gospel) memicu kedatangan bangsa-bangsa barat ke Nusantara. Belanda mendirikan kongsi dagang VOC pada tahun 1602 untuk memonopoli rempah-rempah.\n\nSistem eksploitasi semakin kejam ketika Gubernur Jenderal Van den Bosch menerapkan Tanam Paksa (Cultuurstelsel). Rakyat yang menderita melakukan perlawanan heroik di bawah pimpinan pahlawan nasional seperti Pangeran Diponegoro, Tuanku Imam Bonjol, dan Sultan Hasanuddin.'
+                    },
+                    {
+                        heading: 'B. Pergerakan Kebangsaan Menuju Kemerdekaan',
+                        content: 'Menyadari perlawanan fisik yang terpecah-belah selalu gagal dipadamkan penjajah, strategi perjuangan beralih menggunakan organisasi modern. Dimulai dengan berdirinya Budi Utomo pada 20 Mei 1908, disusul Sumpah Pemuda pada 28 Oktober 1928 yang mengikrarkan satu tanah air, satu bangsa, dan satu bahasa: Indonesia.'
+                    },
+                    {
+                        heading: 'C. Pemerataan Pembangunan & Lembaga Keuangan (Bank & Non-Bank)',
+                        content: 'Pemerintah terus menggenjot pembangunan infrastruktur hingga ke daerah 3T. Aktivitas perekonomian masyarakat ditopang oleh Lembaga Keuangan Bank (Bank Sentral dan Bank Umum) serta Lembaga Keuangan Bukan Bank seperti Pegadaian, koperasi simpan pinjam, perusahaan asuransi, dan dana pensiun.'
+                    },
+                    {
+                        heading: 'D. Dinamika Konflik & Integrasi Sosial',
+                        content: 'Perbedaan kepentingan di tengah masyarakat yang majemuk rentan memicu konflik sosial. Cara penyelesaian konflik (akomodasi) dapat ditempuh melalui Mediasi, Arbitrase, atau Ajudikasi. Pengelolaan konflik yang tepat akan mewujudkan integrasi sosial yang kokoh.'
+                    }
+                ]
+            },
+            {
+                id: 'k8-t4',
+                grade: 8,
+                themeNumber: 'Tema 04',
+                title: 'Pembangunan Perekonomian Indonesia',
+                icon: 'ph-chart-line-up',
+                accentColor: 'emerald',
+                cpTp: 'Peserta didik mampu membandingkan kondisi perekonomian Indonesia sejak awal kemerdekaan hingga Reformasi, menganalisis mekanisme perdagangan dan kerja sama ekonomi internasional, serta merumuskan solusi atas dinamika kependudukan.',
+                summary: 'Mengkaji sejarah ekonomi dari awal kemerdekaan sampai Reformasi, ekspor-impor, kerja sama internasional (ASEAN), serta dinamika kependudukan (natalitas, mortalitas, migrasi).',
+                tags: ['Ekonomi Kemerdekaan-Reformasi', 'Ekspor & Impor', 'Kerja Sama Ekonomi', 'Dinamika Penduduk'],
+                keyPoints: [
+                    'Perekonomian nasional berdinamika dari masa penataan awal (ORI, Gunting Syafruddin), Pelita Orde Baru, hingga era Reformasi.',
+                    'Perdagangan internasional melibatkan kegiatan ekspor-impor dan kerja sama regional seperti AFTA/ASEAN.',
+                    'Dinamika penduduk dipengaruhi angka kelahiran (natalitas), kematian (mortalitas), dan perpindahan (migrasi/urbanisasi).',
+                    'Transmigrasi dan pemerataan fasilitas jadi solusi jitu atasi ketimpangan kependudukan.'
+                ],
+                subtopics: [
+                    {
+                        heading: 'A. Jejak Perekonomian Indonesia dari Masa Kemerdekaan hingga Reformasi',
+                        content: 'Pada awal kemerdekaan, ekonomi Indonesia sangat kacau akibat blokade ekonomi Belanda dan hiperinflasi. Pemerintah menerbitkan Oeang Republik Indonesia (ORI) dan kebijakan Gunting Syafruddin untuk menstabilkan keuangan. Pada masa Orde Baru, ekonomi digenjot lewat program Pelita hingga mencapai swasembada beras.\n\nMemasuki Era Reformasi, fokus pembangunan diarahkan pada penguatan sektor UMKM dan digitalisasi ekonomi.'
+                    },
+                    {
+                        heading: 'B. Perdagangan Internasional & Kerja Sama Ekonomi Regional',
+                        content: 'Perdagangan internasional yang mencakup kegiatan Ekspor dan Impor terjadi karena perbedaan kekayaan sumber daya alam serta penguasaan teknologi antarnegara. Indonesia aktif menjalin kerja sama ekonomi regional dan global melalui keanggotaannya di ASEAN (AFTA), APEC, dan WTO.'
+                    },
+                    {
+                        heading: 'C. Dinamika Kependudukan & Solusi Pemerataan',
+                        content: 'Jumlah penduduk senantiasa dinamis dipengaruhi oleh Kelahiran (natalitas), Kematian (mortalitas), dan Perpindahan (migrasi/urbanisasi). Tingginya laju urbanisasi ke kota-kota besar menimbulkan masalah permukiman kumuh.\n\nUntuk mengatasinya, pemerintah menjalankan program Keluarga Berencana (KB), Transmigrasi antarpulau, serta pemerataan pusat pertumbuhan ekonomi.'
+                    }
+                ]
+            }
+        ];
+
+        // 2. BANK CONTOH SOAL HOTS & AKM KURIKULUM MERDEKA (40 SOAL LENGKAP)
+        const ipsQuestions = [
+            // ================= KELAS 7 TEMA 01 (5 SOAL) =================
+            {
+                id: 'q1',
+                grade: 7,
+                themeId: 'k7-t1',
+                themeName: 'Tema 01: Keluarga Awal Kehidupan',
+                question: 'Pak Hendra membeli sebidang tanah di pinggir jalan utama dekat pintu keluar tol sehingga harga tanahnya naik dua kali lipat dalam tiga tahun. Konsep lokasi yang menyebabkan kenaikan nilai lahan tersebut adalah...',
+                options: [
+                    'Lokasi absolut, karena titik koordinat lintang dan bujurnya bergeser mendekati kota',
+                    'Lokasi relatif, karena nilai suatu tempat dipengaruhi oleh aksesibilitas dan kondisi objek di sekitarnya',
+                    'Lokasi astronomis, karena berada di zona iklim tropis dengan curah hujan tinggi',
+                    'Lokasi geomorfologis, karena berada pada ketinggian di atas 1.000 meter dpl'
+                ],
+                correctIndex: 1,
+                explanation: 'Lokasi relatif bersifat dinamis dan nilainya sangat dipengaruhi oleh keberadaan fasilitas atau kondisi wilayah di sekitarnya (seperti akses jalan tol, pasar, atau pusat kota).'
+            },
+            {
+                id: 'q2',
+                grade: 7,
+                themeId: 'k7-t1',
+                themeName: 'Tema 01: Keluarga Awal Kehidupan',
+                question: 'Sebuah peta wilayah kabupaten memiliki skala 1 : 250.000. Jika jarak antara Kecamatan A dan Kecamatan B pada peta terukur 6 cm, maka jarak sebenarnya di lapangan adalah...',
+                options: [
+                    '1,5 km',
+                    '15 km',
+                    '25 km',
+                    '150 km'
+                ],
+                correctIndex: 1,
+                explanation: 'Jarak sebenarnya = Jarak pada peta × Penyebut skala = 6 cm × 250.000 = 1.500.000 cm. Diubah ke kilometer (dibagi 100.000) menjadi 15 km.'
+            },
+            {
+                id: 'q3',
+                grade: 7,
+                themeId: 'k7-t1',
+                themeName: 'Tema 01: Keluarga Awal Kehidupan',
+                question: 'Perhatikan tingkatan norma sosial berikut! Apabila seseorang melakukan tindakan mencuri atau merampok, ia akan dikenai hukuman pidana yang tegas dari aparat penegak hukum karena melanggar norma...',
+                options: [
+                    'Cara (Usage) yang sanksinya berupa cemoohan ringan',
+                    'Kebiasaan (Folkways) yang sanksinya berupa teguran lisan',
+                    'Tata kelakuan (Mores) dan hukum (Laws) yang memiliki sanksi tegas mengikat',
+                    'Mode (Fashion) yang berubah mengikuti perkembangan zaman'
+                ],
+                correctIndex: 2,
+                explanation: 'Tata kelakuan (mores) dan norma hukum (laws) mengatur perbuatan yang sangat penting bagi ketertiban masyarakat sehingga pelanggarannya dikenai sanksi tegas dan berat.'
+            },
+            {
+                id: 'q4',
+                grade: 7,
+                themeId: 'k7-t1',
+                themeName: 'Tema 01: Keluarga Awal Kehidupan',
+                question: 'Dina memiliki uang Rp100.000,00. Ia membutuhkan buku paket IPS seharga Rp75.000,00 untuk ujian minggu depan, namun ia juga ingin membeli tas selempang baru seharga Rp95.000,00. Dina memutuskan membeli buku paket terlebih dahulu. Tindakan Dina mencerminkan penerapan...',
+                options: [
+                    'Prinsip konsumerisme',
+                    'Skala prioritas kebutuhan berdasarkan tingkat urgensi',
+                    'Pemenuhan kebutuhan tersier sebelum primer',
+                    'Kelangkaan barang substitusi di pasar'
+                ],
+                correctIndex: 1,
+                explanation: 'Skala prioritas disusun dengan mendahulukan kebutuhan yang paling mendesak dan penting (buku paket untuk ujian) dibandingkan keinginan yang masih bisa ditunda.'
+            },
+            {
+                id: 'q5',
+                grade: 7,
+                themeId: 'k7-t1',
+                themeName: 'Tema 01: Keluarga Awal Kehidupan',
+                question: 'Letak astronomis Indonesia berada pada 6° LU – 11° LS dan 95° BT – 141° BT. Dampak langsung dari letak bujur Indonesia tersebut adalah...',
+                options: [
+                    'Indonesia mengalami empat musim dalam satu tahun',
+                    'Wilayah Indonesia terbagi menjadi tiga daerah waktu (WIB, WITA, dan WIT)',
+                    'Indonesia dilalui dua jalur pegunungan muda dunia',
+                    'Indonesia menjadi jalur persimpangan pelayaran dunia'
+                ],
+                correctIndex: 1,
+                explanation: 'Bentang garis bujur sepanjang 46° (dari 95° BT hingga 141° BT) dibagi setiap 15° menjadi 3 zona waktu: WIB (GMT+7), WITA (GMT+8), dan WIT (GMT+9).'
+            },
+
+            // ================= KELAS 7 TEMA 02 (5 SOAL) =================
+            {
+                id: 'q6',
+                grade: 7,
+                themeId: 'k7-t2',
+                themeName: 'Tema 02: Keberagaman Lingkungan Sekitar',
+                question: 'Pada masa praaksara, terjadi perubahan revolusioner dari pola hidup mengumpulkan makanan (food gathering) menjadi menghasilkan makanan sendiri melalui bercocok tanam (food producing). Perubahan besar ini terjadi pada zaman...',
+                options: [
+                    'Paleolitikum (Zaman Batu Tua)',
+                    'Mesolitikum (Zaman Batu Tengah)',
+                    'Neolitikum (Zaman Batu Muda)',
+                    'Megalitikum (Zaman Batu Besar)'
+                ],
+                correctIndex: 2,
+                explanation: 'Zaman Neolitikum ditandai dengan revolusi kebudayaan di mana manusia mulai hidup menetap (sedenter), bercocok tanam, beternak, serta membuat kapak persegi dan kapak lonjong.'
+            },
+            {
+                id: 'q7',
+                grade: 7,
+                themeId: 'k7-t2',
+                themeName: 'Tema 02: Keberagaman Lingkungan Sekitar',
+                question: 'Ditemukannya tumpukan kulit kerang dan siput yang menggunung di sepanjang pesisir pantai Sumatra Timur (kjokkenmoddinger) membuktikan bahwa masyarakat masa Mesolitikum...',
+                options: [
+                    'Sudah mengenal teknik pengecoran logam perunggu',
+                    'Memanfaatkan sumber daya laut dan tinggal menetap sementara di tepi pantai',
+                    'Membangun tugu batu besar untuk memuja roh nenek moyang',
+                    'Hanya berburu hewan besar di padang sabana pedalaman'
+                ],
+                correctIndex: 1,
+                explanation: 'Kjokkenmoddinger (sampah dapur berupa kulit kerang) menunjukkan masyarakat Mesolitikum mulai hidup semi-sedenter di tepi pantai dan mengandalkan hasil laut sebagai bahan pangan.'
+            },
+            {
+                id: 'q8',
+                grade: 7,
+                themeId: 'k7-t2',
+                themeName: 'Tema 02: Keberagaman Lingkungan Sekitar',
+                question: 'Pembuatan lubang resapan biopori dan sumur resapan di halaman sekolah serta permukiman padat penduduk merupakan langkah nyata untuk pelestarian sumber daya...',
+                options: [
+                    'Udara bersih dari polusi industri',
+                    'Air tanah agar cadangan air terjaga dan mencegah banjir saat hujan lebat',
+                    'Barang tambang mineral di lapisan kerak bumi',
+                    'Hutan mangrove di kawasan pesisir'
+                ],
+                correctIndex: 1,
+                explanation: 'Biopori dan sumur resapan meningkatkan daya serap tanah terhadap air hujan sehingga cadangan air tanah tetap terjaga dan mengurangi limpasan permukaan penyebab banjir.'
+            },
+            {
+                id: 'q9',
+                grade: 7,
+                themeId: 'k7-t2',
+                themeName: 'Tema 02: Keberagaman Lingkungan Sekitar',
+                question: 'Sebuah perusahaan perkebunan membuka lahan baru dengan menerapkan sistem tebang pilih, menyisakan kawasan hutan lindung di sekitar sungai, serta memberdayakan petani lokal. Praktik ini sejalan dengan pilar pembangunan berkelanjutan (SDGs) karena...',
+                options: [
+                    'Hanya mengejar keuntungan ekonomi jangka pendek bagi investor',
+                    'Menyeimbangkan pertumbuhan ekonomi, kesejahteraan sosial, dan kelestarian lingkungan',
+                    'Menghentikan seluruh aktivitas produksi pertanian masyarakat',
+                    'Mengubah seluruh hutan lindung menjadi kawasan permukiman modern'
+                ],
+                correctIndex: 1,
+                explanation: 'Pembangunan berkelanjutan bertumpu pada keseimbangan tiga pilar utama: ekonomi (keuntungan usaha), sosial (pemberdayaan warga), dan ekologi/lingkungan (kelestarian hutan & sungai).'
+            },
+            {
+                id: 'q10',
+                grade: 7,
+                themeId: 'k7-t2',
+                themeName: 'Tema 02: Keberagaman Lingkungan Sekitar',
+                question: 'Bangsa Deutro Melayu (Melayu Muda) yang bermigrasi ke Nusantara sekitar tahun 500 SM membawa kebudayaan Dongson dari Vietnam Utara dengan keahlian utama berupa...',
+                options: [
+                    'Pembuatan alat-alat dari tulang dan tanduk rusa',
+                    'Pengolahan logam perunggu dan besi seperti nekara, moko, dan kapak corong',
+                    'Berburu binatang purba dengan kapak genggam kasar',
+                    'Pembuatan perahu bercadik dari batu kapur'
+                ],
+                correctIndex: 1,
+                explanation: 'Bangsa Deutro Melayu membawa kebudayaan logam (Perundagian) dari Dongson, seperti nekara, moko, kapak corong, dan bejana perunggu yang lebih maju.'
+            },
+
+            // ================= KELAS 7 TEMA 03 (5 SOAL) =================
+            {
+                id: 'q11',
+                grade: 7,
+                themeId: 'k7-t3',
+                themeName: 'Tema 03: Potensi Ekonomi Lingkungan',
+                question: 'Kerajaan Sriwijaya pada abad ke-7 hingga ke-10 Masehi berkembang menjadi kerajaan maritim terbesar di Asia Tenggara. Faktor geografis utama yang mendorong kejayaan ekonomi Sriwijaya adalah...',
+                options: [
+                    'Terletak di pedalaman pegunungan yang kaya hasil perkebunan teh',
+                    'Menguasai jalur pelayaran dan perdagangan strategis di Selat Malaka dan Selat Sunda',
+                    'Memiliki lahan persawahan terluas di Pulau Jawa',
+                    'Menjadi pusat pertambangan emas di wilayah Kalimantan'
+                ],
+                correctIndex: 1,
+                explanation: 'Letak Sriwijaya di Sumatra bagian selatan sangat strategis mengontrol lalu lintas kapal dagang internasional antara India dan Tiongkok melalui Selat Malaka.'
+            },
+            {
+                id: 'q12',
+                grade: 7,
+                themeId: 'k7-t3',
+                themeName: 'Tema 03: Potensi Ekonomi Lingkungan',
+                question: 'Kesultanan Ternate dan Tidore di Maluku menjadi incaran pedagang Asia maupun Eropa pada abad ke-15 hingga ke-16 karena potensi sumber daya alam unggulannya berupa...',
+                options: [
+                    'Batu bara dan minyak bumi',
+                    'Rempah-rempah berharga tinggi seperti cengkih dan pala',
+                    'Kain sutra dan keramik porselen',
+                    'Kayu jati dan beras dalam jumlah besar'
+                ],
+                correctIndex: 1,
+                explanation: 'Kepulauan Maluku dijuluki "The Spicy Islands" karena menjadi penghasil utama cengkih dan pala yang sangat dibutuhkan pasar dunia.'
+            },
+            {
+                id: 'q13',
+                grade: 7,
+                themeId: 'k7-t3',
+                themeName: 'Tema 03: Potensi Ekonomi Lingkungan',
+                question: 'Perhatikan ilustrasi berikut! Menjelang Hari Raya Idulfitri, permintaan masyarakat terhadap daging sapi meningkat tajam, sedangkan pasokan dari peternak tetap. Berdasarkan mekanisme pasar, dampak yang akan terjadi adalah...',
+                options: [
+                    'Harga daging sapi di pasar cenderung mengalami kenaikan',
+                    'Harga daging sapi turun drastis karena stok melimpah',
+                    'Permintaan konsumen otomatis menghilang',
+                    'Produsen menghentikan distribusi daging ke pasar'
+                ],
+                correctIndex: 0,
+                explanation: 'Ketika jumlah permintaan naik melebihi jumlah penawaran yang tersedia, akan terjadi kelangkaan relatif yang mendorong harga pasar naik hingga mencapai titik keseimbangan baru.'
+            },
+            {
+                id: 'q14',
+                grade: 7,
+                themeId: 'k7-t3',
+                themeName: 'Tema 03: Potensi Ekonomi Lingkungan',
+                question: 'Di suatu sekolah terdapat siswa dan guru yang berasal dari berbagai suku bangsa (Sunda, Jawa, Batak, Minang, Bugis) serta menganut agama yang berbeda-beda, namun semuanya memiliki kedudukan yang setara. Pengelompokan sosial tersebut dinamakan...',
+                options: [
+                    'Stratifikasi sosial tertutup',
+                    'Diferensiasi sosial',
+                    'Mobilitas vertikal turun',
+                    'Kesenjangan struktural'
+                ],
+                correctIndex: 1,
+                explanation: 'Diferensiasi sosial adalah pengelompokan masyarakat secara horizontal (sejajar/setara) berdasarkan ciri-ciri seperti suku bangsa, agama, ras, dan jenis kelamin.'
+            },
+            {
+                id: 'q15',
+                grade: 7,
+                themeId: 'k7-t3',
+                themeName: 'Tema 03: Potensi Ekonomi Lingkungan',
+                question: 'Dalam kegiatan pertambangan mineral seperti nikel atau batu bara, tahapan penyelidikan awal untuk mencari indikasi keberadaan endapan bahan galian di suatu wilayah disebut...',
+                options: [
+                    'Eksploitasi',
+                    'Prospeksi',
+                    'Reklamasi',
+                    'Distribusi'
+                ],
+                correctIndex: 1,
+                explanation: 'Urutan tahapan pertambangan meliputi: Prospeksi (penyelidikan awal lokasi), Eksplorasi (pengukuran cadangan & kadar), Eksploitasi (penambangan/pengambilan), dan Pengolahan.'
+            },
+
+            // ================= KELAS 7 TEMA 04 (5 SOAL) =================
+            {
+                id: 'q16',
+                grade: 7,
+                themeId: 'k7-t4',
+                themeName: 'Tema 04: Pemberdayaan Masyarakat',
+                question: 'Masyarakat suku Baduy di Banten dan masyarakat adat di pegunungan Papua mengembangkan sistem pertanian, bahasa, serta rumah adat yang unik dan berbeda dari masyarakat pesisir. Faktor geografis penyebab perbedaan budaya tersebut adalah...',
+                options: [
+                    'Perbedaan bentuk muka bumi dan isolasi geografis antardaerah',
+                    'Kesamaan suhu udara di seluruh wilayah Indonesia',
+                    'Banyaknya perusahaan asing di daerah pedalaman',
+                    'Pengaruh globalisasi media digital sejak zaman kuno'
+                ],
+                correctIndex: 0,
+                explanation: 'Kondisi topografi pegunungan/pedalaman dan isolasi geografis memengaruhi cara adaptasi manusia terhadap alam sehingga melahirkan keragaman budaya lokal.'
+            },
+            {
+                id: 'q17',
+                grade: 7,
+                themeId: 'k7-t4',
+                themeName: 'Tema 04: Pemberdayaan Masyarakat',
+                question: 'Rani menerima uang saku bulanan dari orang tuanya. Ia membagi uang tersebut ke dalam pos-pos: 50% untuk transportasi dan makan siang sekolah, 20% untuk membeli alat tulis, 20% ditabung, dan 10% untuk hiburan. Praktik yang dilakukan Rani merupakan penerapan...',
+                options: [
+                    'Perilaku konsumtif dan spekulatif',
+                    'Pengelolaan anggaran keuangan pribadi yang sehat',
+                    'Pinjaman online jangka pendek',
+                    'Investasi berisiko tinggi tanpa perencanaan'
+                ],
+                correctIndex: 1,
+                explanation: 'Menyusun anggaran (budgeting) dengan membagi pos kebutuhan pokok, tabungan, dan hiburan adalah inti dari literasi keuangan yang baik bagi pelajar.'
+            },
+            {
+                id: 'q18',
+                grade: 7,
+                themeId: 'k7-t4',
+                themeName: 'Tema 04: Pemberdayaan Masyarakat',
+                question: 'Perbedaan mendasar antara kegiatan menabung (saving) dan berinvestasi (investing) dalam literasi keuangan adalah...',
+                options: [
+                    'Menabung bertujuan menjaga likuiditas dana dan keamanan jangka pendek, sedangkan investasi bertujuan mengembangkan nilai aset dalam jangka panjang dengan risiko tertentu',
+                    'Menabung pasti menghasilkan keuntungan ratusan persen setiap bulan, sedangkan investasi tidak menghasilkan keuntungan',
+                    'Menabung hanya bisa dilakukan di pasar modal, sedangkan investasi hanya di celengan rumah',
+                    'Menabung memiliki risiko kehilangan seluruh modal, sedangkan investasi bebas risiko'
+                ],
+                correctIndex: 0,
+                explanation: 'Tabungan bersifat aman dan mudah dicairkan (likuid) untuk kebutuhan jangka pendek/darurat, sedangkan investasi (seperti emas, reksa dana, saham) bertujuan menumbuhkan nilai kekayaan jangka panjang.'
+            },
+            {
+                id: 'q19',
+                grade: 7,
+                themeId: 'k7-t4',
+                themeName: 'Tema 04: Pemberdayaan Masyarakat',
+                question: 'Di Desa Sukamaju terbentuk komunitas "Pemuda Peduli Sampah" yang melatih ibu-ibu rumah tangga mengolah sampah plastik menjadi kerajinan bernilai jual tinggi. Peran komunitas tersebut dalam masyarakat adalah...',
+                options: [
+                    'Menciptakan ketergantungan warga pada bantuan dana desa',
+                    'Menjadi motor penggerak pemberdayaan masyarakat berbasis potensi dan masalah lokal',
+                    'Menghilangkan peran pemerintah desa dalam pengelolaan lingkungan',
+                    'Membatasi kreativitas warga dalam berwirausaha'
+                ],
+                correctIndex: 1,
+                explanation: 'Komunitas lokal berperan memberdayakan masyarakat dengan memberikan pelatihan keterampilan, meningkatkan pendapatan warga, sekaligus menyelesaikan masalah sampah lingkungan.'
+            },
+            {
+                id: 'q20',
+                grade: 7,
+                themeId: 'k7-t4',
+                themeName: 'Tema 04: Pemberdayaan Masyarakat',
+                question: 'Kemiskinan yang terjadi bukan karena seseorang malas bekerja, melainkan akibat terbatasnya akses terhadap pendidikan berkualitas, lapangan kerja, dan fasilitas kesehatan disebut kemiskinan...',
+                options: [
+                    'Kultural',
+                    'Struktural',
+                    'Natural',
+                    'Relatif sementara'
+                ],
+                correctIndex: 1,
+                explanation: 'Kemiskinan struktural disebabkan oleh ketimpangan sistem, kebijakan, atau terbatasnya akses fasilitas publik seperti pendidikan dan ekonomi.'
+            },
+
+            // ================= KELAS 8 TEMA 01 (5 SOAL) =================
+            {
+                id: 'q21',
+                grade: 8,
+                themeId: 'k8-t1',
+                themeName: 'Tema 01: Kondisi Geografis & Pelestarian SDA',
+                question: 'Pada bulan Oktober hingga April, sebagian besar wilayah Indonesia mengalami musim hujan yang bermanfaat bagi petani memulai masa tanam padi. Fenomena ini dipengaruhi oleh...',
+                options: [
+                    'Angin muson timur yang bertiup dari Benua Australia yang kering',
+                    'Angin muson barat yang bertiup dari Benua Asia melewati Samudra Hindia membawa banyak uap air',
+                    'Posisi Indonesia yang dilalui garis bujur 0° Greenwich',
+                    'Tumbukan Lempeng Pasifik dengan Lempeng Eurasia'
+                ],
+                correctIndex: 1,
+                explanation: 'Angin muson barat (Oktober–April) bergerak dari tekanan tinggi di Asia menuju tekanan rendah di Australia melewati samudra luas sehingga membawa banyak uap air (musim hujan).'
+            },
+            {
+                id: 'q22',
+                grade: 8,
+                themeId: 'k8-t1',
+                themeName: 'Tema 01: Kondisi Geografis & Pelestarian SDA',
+                question: 'Indonesia diprediksi mengalami puncak Bonus Demografi pada rentang tahun 2020–2035. Agar bonus demografi benar-benar menjadi peluang kemajuan ekonomi dan bukan beban pengangguran, kebijakan paling strategis yang harus dilakukan adalah...',
+                options: [
+                    'Meningkatkan kualitas pendidikan vokasi, keterampilan digital, serta memperluas penciptaan lapangan kerja',
+                    'Menghentikan seluruh program pelatihan kerja bagi lulusan sekolah',
+                    'Mendorong seluruh penduduk usia produktif untuk pensiun dini',
+                    'Membatasi akses layanan kesehatan bagi penduduk usia kerja'
+                ],
+                correctIndex: 0,
+                explanation: 'Bonus demografi (melimpahnya usia produktif 15–64 tahun) hanya akan menghasilkan pertumbuhan ekonomi tinggi jika SDM-nya sehat, terampil, dan terserap di lapangan kerja.'
+            },
+            {
+                id: 'q23',
+                grade: 8,
+                themeId: 'k8-t1',
+                themeName: 'Tema 01: Kondisi Geografis & Pelestarian SDA',
+                question: 'Sebuah negara memiliki bentuk piramida penduduk dengan bagian dasar (kelompok usia muda) sangat lebar dan bagian puncak (usia lanjut) meruncing tajam. Kondisi ini menunjukkan ciri piramida penduduk...',
+                options: [
+                    'Konstruktif (tua) dengan angka kelahiran sangat rendah',
+                    'Ekspansif (muda) dengan tingkat kelahiran dan pertumbuhan penduduk yang tinggi',
+                    'Stasioner (dewasa) dengan jumlah kelahiran dan kematian seimbang',
+                    'Regresif dengan penurunan jumlah penduduk secara drastis'
+                ],
+                correctIndex: 1,
+                explanation: 'Piramida ekspansif berbentuk kerucut dengan dasar lebar, mencerminkan negara berkembang dengan tingkat kelahiran tinggi dan dominasi penduduk usia muda.'
+            },
+            {
+                id: 'q24',
+                grade: 8,
+                themeId: 'k8-t1',
+                themeName: 'Tema 01: Kondisi Geografis & Pelestarian SDA',
+                question: 'Peran lembaga ekonomi dalam pemanfaatan sumber daya alam Indonesia yang sesuai dengan amanat Pasal 33 UUD 1945 adalah...',
+                options: [
+                    'Menyerahkan seluruh penguasaan air dan cabang produksi penting kepada monopoli swasta asing',
+                    'Mengelola kekayaan alam secara berkelanjutan untuk sebesar-besar kemakmuran rakyat',
+                    'Mengeksploitasi hutan lindung tanpa kewajiban reboisasi',
+                    'Menutup seluruh kegiatan koperasi dan UMKM di daerah'
+                ],
+                correctIndex: 1,
+                explanation: 'Lembaga ekonomi (BUMN, koperasi, swasta) wajib mengelola sumber daya alam secara adil, efisien, dan berkelanjutan demi kemakmuran seluruh rakyat.'
+            },
+            {
+                id: 'q25',
+                grade: 8,
+                themeId: 'k8-t1',
+                themeName: 'Tema 01: Kondisi Geografis & Pelestarian SDA',
+                question: 'Kabupaten X berhasil meningkatkan nilai Indeks Pembangunan Manusia (IPM) secara signifikan dalam lima tahun terakhir. Keberhasilan tersebut diukur berdasarkan peningkatan tiga indikator utama, yaitu...',
+                options: [
+                    'Jumlah gedung pencakar langit, panjang jalan tol, dan ekspor tambang',
+                    'Umur harapan hidup (kesehatan), rata-rata lama sekolah (pendidikan), dan pengeluaran per kapita (standar hidup layak)',
+                    'Jumlah kendaraan bermotor, luas pusat perbelanjaan, dan impor pangan',
+                    'Luas wilayah administratif, jumlah kecamatan, dan kepadatan penduduk'
+                ],
+                correctIndex: 1,
+                explanation: 'IPM mengukur keberhasilan pembangunan kualitas hidup manusia dari tiga dimensi dasar: kesehatan, pengetahuan/pendidikan, dan standar hidup layak.'
+            },
+
+            // ================= KELAS 8 TEMA 02 (5 SOAL) =================
+            {
+                id: 'q26',
+                grade: 8,
+                themeId: 'k8-t2',
+                themeName: 'Tema 02: Kemajemukan Masyarakat Indonesia',
+                question: 'Pak Budi memulai kariernya sebagai staf administrasi di sebuah perusahaan logistik. Berkat ketekunan dan gelar sarjana yang diraihnya sambil bekerja, ia dipromosikan menjadi Manajer Operasional. Kasus Pak Budi menunjukkan terjadinya...',
+                options: [
+                    'Mobilitas sosial vertikal ke atas (Social Climbing) melalui saluran pendidikan dan organisasi ekonomi',
+                    'Mobilitas sosial vertikal ke bawah (Social Sinking)',
+                    'Mobilitas sosial horizontal antardaerah',
+                    'Diferensiasi sosial berdasarkan profesi'
+                ],
+                correctIndex: 0,
+                explanation: 'Kenaikan jabatan dari staf menjadi manajer meningkatkan status dan penghasilan seseorang (social climbing) dengan memanfaatkan saluran pendidikan dan organisasi ekonomi.'
+            },
+            {
+                id: 'q27',
+                grade: 8,
+                themeId: 'k8-t2',
+                themeName: 'Tema 02: Kemajemukan Masyarakat Indonesia',
+                question: 'Salah satu faktor penghambat terjadinya mobilitas sosial vertikal ke atas pada masyarakat di daerah terpencil adalah...',
+                options: [
+                    'Tingginya motivasi belajar generasi muda',
+                    'Kemiskinan yang membatasi akses keluarga untuk menyekolahkan anak ke jenjang perguruan tinggi',
+                    'Tersedianya beasiswa pendidikan dari pemerintah',
+                    'Terbukanya lapangan kerja baru di sektor industri kreatif'
+                ],
+                correctIndex: 1,
+                explanation: 'Kemiskinan menjadi penghambat utama mobilitas sosial karena masyarakat berpenghasilan rendah kesulitan mengakses pendidikan tinggi dan modal usaha.'
+            },
+            {
+                id: 'q28',
+                grade: 8,
+                themeId: 'k8-t2',
+                themeName: 'Tema 02: Kemajemukan Masyarakat Indonesia',
+                question: 'Arsitektur Menara Masjid Kudus di Jawa Tengah yang bentuk bangunannya menyerupai candi corak Hindu-Jawa namun berfungsi sebagai tempat mengumandangkan azan merupakan bukti nyata dari...',
+                options: [
+                    'Penghapusan seluruh budaya lokal oleh para pendakwah Islam',
+                    'Akulturasi budaya Islam dengan tradisi arsitektur Hindu-Buddha yang harmonis',
+                    'Konflik kebudayaan antara kerajaan pesisir dan pedalaman',
+                    'Pengaruh arsitektur kolonial Belanda pada abad ke-19'
+                ],
+                correctIndex: 1,
+                explanation: 'Penyebaran Islam di Nusantara berlangsung damai melalui pendekatan budaya, menghasilkan akulturasi seperti Menara Masjid Kudus yang memadukan unsur Hindu-Jawa dan Islam.'
+            },
+            {
+                id: 'q29',
+                grade: 8,
+                themeId: 'k8-t2',
+                themeName: 'Tema 02: Kemajemukan Masyarakat Indonesia',
+                question: 'Petani kentang dan wortel di dataran tinggi Dieng menjual hasil panennya ke pedagang di Kota Semarang, sementara masyarakat Dieng membeli ikan laut dan produk industri dari Semarang. Aktivitas ekonomi ini terjadi karena...',
+                options: [
+                    'Kesamaan kondisi iklim dan kesuburan tanah di kedua wilayah',
+                    'Perbedaan kondisi geografis dan bentuk muka bumi yang menghasilkan komoditas berbeda',
+                    'Adanya larangan menanam sayuran di wilayah dataran tinggi',
+                    'Tidak adanya kebutuhan konsumsi pangan di daerah perkotaan'
+                ],
+                correctIndex: 1,
+                explanation: 'Perbedaan ketinggian tempat dan iklim menciptakan keunggulan komoditas yang berbeda antara dataran tinggi (hortikultura) dan pesisir/dataran rendah (perikanan & industri).'
+            },
+            {
+                id: 'q30',
+                grade: 8,
+                themeId: 'k8-t2',
+                themeName: 'Tema 02: Kemajemukan Masyarakat Indonesia',
+                question: 'Saluran penyebaran agama Islam di Nusantara yang dilakukan oleh para ulama dengan mendidik santri dari berbagai daerah hingga kemudian kembali menyebarkan Islam ke kampung halamannya adalah saluran...',
+                options: [
+                    'Peperangan dan penaklukan',
+                    'Pendidikan melalui lembaga pesantren',
+                    'Monopoli perdagangan rempah',
+                    'Pemaksaan pajak tanah'
+                ],
+                correctIndex: 1,
+                explanation: 'Pesantren menjadi pusat pendidikan Islam yang mencetak para dai dan ulama muda dari berbagai pulau untuk berdakwah secara damai di daerah asalnya.'
+            },
+
+            // ================= KELAS 8 TEMA 03 (5 SOAL) =================
+            {
+                id: 'q31',
+                grade: 8,
+                themeId: 'k8-t3',
+                themeName: 'Tema 03: Nasionalisme & Jati Diri Bangsa',
+                question: 'Kebijakan Politik Etis (Trilogi Van Deventer: edukasi, irigasi, emigrasi) pada awal abad ke-20 memberikan dampak tidak terduga bagi pemerintah kolonial Belanda, yaitu...',
+                options: [
+                    'Rakyat Indonesia semakin tunduk dan tidak lagi menuntut kemerdekaan',
+                    'Lahirnya golongan terpelajar pribumi yang mempelopori kesadaran nasional dan organisasi pergerakan modern',
+                    'Berakhirnya seluruh kegiatan pertanian rakyat di Pulau Jawa',
+                    'Kembalinya kekuasaan VOC untuk memonopoli perdagangan rempah'
+                ],
+                correctIndex: 1,
+                explanation: 'Program edukasi dalam Politik Etis melahirkan kaum terpelajar (seperti dr. Soetomo, Soekarno, Hatta) yang menyadari pentingnya persatuan nasional untuk merdeka.'
+            },
+            {
+                id: 'q32',
+                grade: 8,
+                themeId: 'k8-t3',
+                themeName: 'Tema 03: Nasionalisme & Jati Diri Bangsa',
+                question: 'Perbedaan mendasar strategi perjuangan bangsa Indonesia sebelum tahun 1908 dan sesudah tahun 1908 (masa Pergerakan Nasional) adalah...',
+                options: [
+                    'Sebelum 1908 menggunakan organisasi modern, sedangkan sesudah 1908 bersifat kedaerahan',
+                    'Sebelum 1908 bersifat kedaerahan dan bergantung pada pemimpin karismatik, sedangkan sesudah 1908 bersifat nasional melalui organisasi terstruktur',
+                    'Sebelum 1908 dipimpin kaum terpelajar kota, sedangkan sesudah 1908 dipimpin raja-raja lokal',
+                    'Sebelum 1908 mengutamakan jalur diplomasi internasional, sedangkan sesudah 1908 mengandalkan senjata tradisional'
+                ],
+                correctIndex: 1,
+                explanation: 'Sejak berdirinya Budi Utomo (1908), perjuangan beralih dari perlawanan fisik lokal yang mudah diadu domba menjadi gerakan organisasi modern berskala nasional.'
+            },
+            {
+                id: 'q33',
+                grade: 8,
+                themeId: 'k8-t3',
+                themeName: 'Tema 03: Nasionalisme & Jati Diri Bangsa',
+                question: 'Dalam menyelesaikan perselisihan sengketa lahan antara dua kelompok warga, kepala desa menghadirkan tokoh adat sebagai pihak ketiga yang netral untuk memberi saran damai tanpa memaksakan keputusan. Bentuk akomodasi ini disebut...',
+                options: [
+                    'Ajudikasi',
+                    'Mediasi',
+                    'Koersi',
+                    'Stalemate'
+                ],
+                correctIndex: 1,
+                explanation: 'Mediasi adalah penyelesaian konflik dengan bantuan pihak ketiga yang netral (mediator) yang hanya bertindak sebagai penasihat tanpa kewenangan mengambil keputusan mengikat.'
+            },
+            {
+                id: 'q34',
+                grade: 8,
+                themeId: 'k8-t3',
+                themeName: 'Tema 03: Nasionalisme & Jati Diri Bangsa',
+                question: 'Bu Sari membutuhkan modal tambahan untuk usaha warung kelontongnya dengan menggadaikan perhiasan emas agar cepat cair dan aman diawasi pemerintah. Lembaga keuangan bukan bank yang tepat dikunjungi Bu Sari adalah...',
+                options: [
+                    'Perusahaan Asuransi Jiwa',
+                    'Pegadaian',
+                    'Dana Pensiun',
+                    'Bursa Efek Indonesia'
+                ],
+                correctIndex: 1,
+                explanation: 'Pegadaian merupakan lembaga keuangan bukan bank yang menyalurkan pinjaman kepada masyarakat dengan jaminan barang bergerak (seperti emas atau kendaraan).'
+            },
+            {
+                id: 'q35',
+                grade: 8,
+                themeId: 'k8-t3',
+                themeName: 'Tema 03: Nasionalisme & Jati Diri Bangsa',
+                question: 'Integrasi sosial dalam masyarakat Indonesia yang majemuk akan semakin kuat apabila setiap warga negara mengembangkan sikap...',
+                options: [
+                    'Etnosentrisme yang menganggap budayanya paling unggul',
+                    'Toleransi, saling menghargai perbedaan budaya, dan kesepakatan pada nilai bersama Pancasila',
+                    'Primordialisme sempit yang menolak interaksi dengan kelompok lain',
+                    'Diskriminasi terhadap kelompok minoritas di lingkungan sekitar'
+                ],
+                correctIndex: 1,
+                explanation: 'Integrasi sosial terwujud melalui sikap toleransi, akomodasi yang adil, serta konsensus bersama terhadap nilai-nilai kebangsaan seperti Pancasila dan Bhinneka Tunggal Ika.'
+            },
+
+            // ================= KELAS 8 TEMA 04 (5 SOAL) =================
+            {
+                id: 'q36',
+                grade: 8,
+                themeId: 'k8-t4',
+                themeName: 'Tema 04: Pembangunan Perekonomian Indonesia',
+                question: 'Pada tahun 1950, Menteri Keuangan Syafruddin Prawiranegara mengeluarkan kebijakan pemotongan nilai uang kertas bernilai Rp5,00 ke atas menjadi setengahnya untuk menekan jumlah uang beredar dan mengatasi inflasi. Kebijakan ini dikenal dengan nama...',
+                options: [
+                    'Gerakan Benteng',
+                    'Gunting Syafruddin',
+                    'Pinjaman Nasional',
+                    'Deklarasi Ekonomi (Dekon)'
+                ],
+                correctIndex: 1,
+                explanation: 'Gunting Syafruddin (Maret 1950) memotong uang kertas menjadi dua bagian: bagian kiri tetap berlaku dengan nilai setengah, sedangkan bagian kanan ditukar dengan obligasi negara.'
+            },
+            {
+                id: 'q37',
+                grade: 8,
+                themeId: 'k8-t4',
+                themeName: 'Tema 04: Pembangunan Perekonomian Indonesia',
+                question: 'Indonesia mengekspor komoditas CPO (minyak kelapa sawit), kopi, dan produk tekstil ke Jepang, sementara Indonesia mengimpor mesin industri presisi dan komponen otomotif dari Jepang. Faktor utama pendorong perdagangan kedua negara tersebut adalah...',
+                options: [
+                    'Kesamaan seluruh jenis sumber daya alam dan teknologi',
+                    'Perbedaan kepemilikan sumber daya alam dan penguasaan ilmu pengetahuan serta teknologi',
+                    'Adanya kebijakan embargo ekonomi antarnegara Asia',
+                    'Mata uang kedua negara memiliki nilai tukar yang sama persis'
+                ],
+                correctIndex: 1,
+                explanation: 'Perdagangan internasional terjadi karena tiap negara memiliki keunggulan komparatif yang berbeda dalam hal kekayaan alam dan penguasaan teknologi produksi.'
+            },
+            {
+                id: 'q38',
+                grade: 8,
+                themeId: 'k8-t4',
+                themeName: 'Tema 04: Pembangunan Perekonomian Indonesia',
+                question: 'Kebijakan perdagangan internasional di mana suatu negara menjual barang di pasar luar negeri dengan harga lebih murah dibandingkan harga di pasar dalam negerinya sendiri untuk menguasai pasar disebut...',
+                options: [
+                    'Kuota impor',
+                    'Politik dumping',
+                    'Tarif bea masuk',
+                    'Subsidi ekspor'
+                ],
+                correctIndex: 1,
+                explanation: 'Politik dumping adalah strategi diskriminasi harga dengan menjual barang lebih murah di luar negeri untuk mematikan pesaing asing dan merebut pangsa pasar.'
+            },
+            {
+                id: 'q39',
+                grade: 8,
+                themeId: 'k8-t4',
+                themeName: 'Tema 04: Pembangunan Perekonomian Indonesia',
+                question: 'Tingginya arus urbanisasi dari desa ke kota-kota besar di Pulau Jawa menimbulkan dampak kepadatan permukiman kumuh dan kemacetan. Upaya jangka panjang yang paling tepat untuk mengurangi laju urbanisasi adalah...',
+                options: [
+                    'Melarang seluruh warga desa bepergian ke luar daerah',
+                    'Membangun pusat-pusat pertumbuhan ekonomi, industri pengolahan, dan fasilitas pendidikan di pedesaan/luar Jawa',
+                    'Menutup seluruh sekolah menengah di wilayah pedesaan',
+                    'Menghentikan pembangunan infrastruktur transportasi antardesa'
+                ],
+                correctIndex: 1,
+                explanation: 'Urbanisasi terjadi karena ketimpangan fasilitas dan lapangan kerja. Pemerataan pembangunan ekonomi dan fasilitas publik di desa akan mengurangi dorongan warga pindah ke kota.'
+            },
+            {
+                id: 'q40',
+                grade: 8,
+                themeId: 'k8-t4',
+                themeName: 'Tema 04: Pembangunan Perekonomian Indonesia',
+                question: 'Program pemerintah untuk memindahkan penduduk dari daerah yang padat penduduknya (seperti Pulau Jawa dan Bali) ke daerah yang masih jarang penduduknya (seperti Kalimantan, Sumatra, dan Sulawesi) guna pemerataan pembangunan disebut...',
+                options: [
+                    'Urbanisasi',
+                    'Transmigrasi',
+                    'Imigrasi',
+                    'Emigrasi'
+                ],
+                correctIndex: 1,
+                explanation: 'Transmigrasi adalah perpindahan penduduk antarpulau dalam satu negara yang diprogramkan pemerintah untuk memeratakan persebaran penduduk dan membuka lahan produktif baru.'
+            }
+        ];
+
+        // 3. STATE APLIKASI
+        let currentMode = 'materi';
+        let currentGradeFilter = 'all';
+        let currentSearchQuery = '';
+        let completedThemes = JSON.parse(localStorage.getItem('ips_kurmer_completed_themes') || '[]');
+        let bestQuizScore = localStorage.getItem('ips_kurmer_best_score');
+        let activeModalThemeId = null;
+
+        // State Kuis
+        let activeQuizQuestions = [];
+        let currentQuizIndex = 0;
+        let currentQuizScore = 0;
+        let currentQuizCorrect = 0;
+        let hasAnsweredCurrent = false;
+
+        // State Text-to-Speech (TTS) Suara AI
+        let isSpeaking = false;
+
+        // 4. INISIALISASI HALAMAN
+        document.addEventListener('DOMContentLoaded', () => {
+            updateProgressUI();
+            renderThemes();
+            updateQuizThemeOptions();
+            renderBankSoal();
+        });
+
+        // 5. NAVIGASI MODE
+        function switchMode(mode) {
+            stopAudioNarration(); // Hentikan suara jika pindah tab
+            currentMode = mode;
+
+            const tabs = ['materi', 'kuis', 'bank-soal'];
+            tabs.forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                if (t === mode) {
+                    btn.className = 'flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-brand-700 shadow-sm';
+                } else {
+                    btn.className = 'flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+                }
+            });
+
+            document.getElementById('view-materi').classList.toggle('hidden', mode !== 'materi');
+            document.getElementById('view-kuis').classList.toggle('hidden', mode !== 'kuis');
+            document.getElementById('view-bank-soal').classList.toggle('hidden', mode !== 'bank-soal');
+        }
+
+        // 6. FILTER & PENCARIAN
+        function filterGrade(grade) {
+            currentGradeFilter = grade;
+            ['all', 7, 8].forEach(g => {
+                const btn = document.getElementById(`grade-btn-${g}`);
+                if (g === grade) {
+                    btn.className = 'px-4 py-2.5 rounded-xl text-sm font-bold transition-all bg-brand-600 text-white shadow-sm shadow-brand-500/25';
+                } else {
+                    btn.className = 'px-4 py-2.5 rounded-xl text-sm font-bold transition-all bg-white text-slate-700 border border-slate-200 hover:border-brand-300 hover:bg-brand-50';
+                }
+            });
+            renderThemes();
+        }
+
+        function handleSearch(val) {
+            currentSearchQuery = val.trim().toLowerCase();
+            const clearBtn = document.getElementById('clear-search-btn');
+            clearBtn.classList.toggle('hidden', currentSearchQuery.length === 0);
+
+            if (currentMode !== 'materi') {
+                switchMode('materi');
+            }
+            renderThemes();
+        }
+
+        function quickSearch(keyword) {
+            const input = document.getElementById('search-input');
+            input.value = keyword;
+            handleSearch(keyword);
+        }
+
+        function clearSearch() {
+            const input = document.getElementById('search-input');
+            input.value = '';
+            handleSearch('');
+        }
+
+        function resetFilters() {
+            clearSearch();
+            filterGrade('all');
+            switchMode('materi');
+        }
+
+        // 7. RENDER KARTU TEMA
+        function renderThemes() {
+            const grid = document.getElementById('themes-grid');
+            const emptyState = document.getElementById('empty-search-state');
+
+            const filtered = ipsThemes.filter(theme => {
+                const matchGrade = currentGradeFilter === 'all' || theme.grade === currentGradeFilter;
+                if (!matchGrade) return false;
+                if (!currentSearchQuery) return true;
+
+                const inTitle = theme.title.toLowerCase().includes(currentSearchQuery);
+                const inSummary = theme.summary.toLowerCase().includes(currentSearchQuery);
+                const inCp = theme.cpTp.toLowerCase().includes(currentSearchQuery);
+                const inTags = theme.tags.some(tag => tag.toLowerCase().includes(currentSearchQuery));
+                const inSubtopics = theme.subtopics.some(sub =>
+                    sub.heading.toLowerCase().includes(currentSearchQuery) ||
+                    sub.content.toLowerCase().includes(currentSearchQuery)
+                );
+                return inTitle || inSummary || inCp || inTags || inSubtopics;
+            });
+
+            if (filtered.length === 0) {
+                if (grid) grid.innerHTML = '';
+                if (emptyState) emptyState.classList.remove('hidden');
+                return;
+            }
+
+            if (emptyState) emptyState.classList.add('hidden');
+            if (grid) {
+                grid.innerHTML = filtered.map(theme => {
+                    const isDone = completedThemes.includes(theme.id);
+                    const isGrade7 = theme.grade === 7;
+                    const badgeClass = isGrade7
+                        ? 'bg-brand-50 text-brand-700 border-brand-200'
+                        : 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                    const iconBgClass = isGrade7
+                        ? 'bg-brand-100 text-brand-600'
+                        : 'bg-emerald-100 text-emerald-600';
+
+                    return `
+                        <div onclick="openMaterialModal('${theme.id}')"
+                            class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm hover:shadow-xl hover:border-brand-300 transition-all cursor-pointer flex flex-col justify-between group relative overflow-hidden">
+                            
+                            <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-brand-500/5 to-emerald-500/5 rounded-bl-full pointer-events-none group-hover:scale-110 transition-transform"></div>
+
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-4">
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full border ${badgeClass}">
+                                            Kelas ${theme.grade}
+                                        </span>
+                                        <span class="text-xs font-bold text-slate-400">${theme.themeNumber}</span>
+                                    </div>
+                                    <button onclick="toggleThemeComplete('${theme.id}', event)" title="Tandai Selesai"
+                                        class="w-9 h-9 rounded-xl flex items-center justify-center transition ${isDone ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/30' : 'bg-slate-100 text-slate-400 hover:bg-slate-200 hover:text-slate-600'}">
+                                        <i class="ph-bold ph-check text-lg"></i>
+                                    </button>
+                                </div>
+
+                                <div class="flex items-start gap-3.5 mb-3">
+                                    <div class="w-12 h-12 rounded-2xl ${iconBgClass} flex items-center justify-center text-2xl shrink-0 group-hover:scale-105 transition-transform shadow-sm">
+                                        <i class="ph-bold ${theme.icon}"></i>
+                                    </div>
+                                    <h3 class="font-display font-extrabold text-lg sm:text-xl text-slate-900 group-hover:text-brand-600 transition-colors leading-snug">
+                                        ${theme.title}
+                                    </h3>
+                                </div>
+
+                                <p class="text-slate-600 text-xs sm:text-sm line-clamp-3 leading-relaxed mb-4">
+                                    ${theme.summary}
+                                </p>
+
+                                <div class="flex flex-wrap gap-1.5 mb-6">
+                                    ${theme.tags.map(tag => `
+                                        <span class="text-[11px] font-semibold bg-slate-100 text-slate-600 px-2.5 py-1 rounded-lg">
+                                            ${tag}
+                                        </span>
+                                    `).join('')}
+                                </div>
+                            </div>
+
+                            <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold">
+                                <span class="text-brand-600 group-hover:translate-x-1 transition-transform flex items-center gap-1.5">
+                                    <span>Baca Materi Slide</span>
+                                    <i class="ph-bold ph-arrow-right"></i>
+                                </span>
+                                <span class="${isDone ? 'text-emerald-600' : 'text-slate-400'} flex items-center gap-1">
+                                    <i class="ph-fill ${isDone ? 'ph-seal-check' : 'ph-circle'} text-base"></i>
+                                    <span>${isDone ? 'Selesai' : 'Belum'}</span>
+                                </span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        // State Slide Materi
+        let currentModalTheme = null;
+        let currentSlideIndex = 0;
+
+        // 8. MODAL MATERI & FORMAT SLIDE PER SUB-BAB
+        function openMaterialModal(themeId) {
+            stopAudioNarration(); // Reset audio saat buka modal baru
+            const theme = ipsThemes.find(t => t.id === themeId);
+            if (!theme) return;
+
+            activeModalThemeId = themeId;
+            currentModalTheme = theme;
+            currentSlideIndex = 0;
+
+            const headerBg = document.getElementById('modal-header-bg');
+            headerBg.className = theme.grade === 7
+                ? 'px-6 py-5 bg-gradient-to-r from-brand-600 to-brand-700 text-white flex items-start justify-between gap-4 shrink-0'
+                : 'px-6 py-5 bg-gradient-to-r from-emerald-600 to-emerald-700 text-white flex items-start justify-between gap-4 shrink-0';
+
+            document.getElementById('modal-grade-badge').textContent = `Kelas ${theme.grade} SMP`;
+            document.getElementById('modal-theme-num').textContent = `${theme.themeNumber} • Kemendikbudristek`;
+            document.getElementById('modal-title').textContent = theme.title;
+
+            renderCurrentSlide();
+            updateModalCompleteButton();
+            document.getElementById('material-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function renderCurrentSlide() {
+            if (!currentModalTheme) return;
+            const subtopics = currentModalTheme.subtopics;
+            const totalSlides = subtopics.length + 1; // Slide 0 = Ringkasan & CP/TP, Slide 1..n = Sub-bab
+            const container = document.getElementById('modal-slide-container');
+
+            // Update Slide Counter Badge
+            document.getElementById('slide-counter-badge').textContent = `Slide ${currentSlideIndex + 1} dari ${totalSlides}`;
+            
+            // Tombol Navigasi Prev/Next
+            const prevBtn = document.getElementById('slide-prev-btn');
+            const nextBtn = document.getElementById('slide-next-btn');
+            prevBtn.disabled = currentSlideIndex === 0;
+            nextBtn.disabled = currentSlideIndex === totalSlides - 1;
+
+            if (currentSlideIndex === 0) {
+                // Slide 0: Pendahuluan, CP/TP, Ringkasan, & Key Points
+                document.getElementById('slide-title-indicator').textContent = 'Pengantar & Tujuan Pembelajaran';
+                container.innerHTML = `
+                    <div class="space-y-6 fade-in">
+                        <div class="bg-brand-50 border border-brand-200 rounded-2xl p-5 text-slate-800 shadow-sm">
+                            <div class="flex items-center gap-2 font-display font-bold text-brand-900 text-lg mb-2">
+                                <i class="ph-fill ph-target text-brand-600 text-xl"></i>
+                                <span>Capaian & Tujuan Pembelajaran (CP/TP):</span>
+                            </div>
+                            <p class="text-sm sm:text-base text-slate-700 leading-relaxed">${currentModalTheme.cpTp}</p>
+                        </div>
+
+                        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 shadow-sm">
+                            <h4 class="font-display font-bold text-base text-slate-900 mb-2 flex items-center gap-2">
+                                <i class="ph-fill ph-book-open-text text-brand-600 text-xl"></i>
+                                <span>Gambaran Singkat Tema</span>
+                            </h4>
+                            <p class="text-sm sm:text-base text-slate-700 leading-relaxed">${currentModalTheme.summary}</p>
+                        </div>
+
+                        <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-5 shadow-sm">
+                            <h4 class="font-display font-bold text-base text-amber-900 mb-3 flex items-center gap-2">
+                                <i class="ph-fill ph-lightbulb text-amber-500 text-xl"></i>
+                                <span>Poin Kunci yang Wajib Dikuasai:</span>
+                            </h4>
+                            <ul class="space-y-2.5">
+                                ${currentModalTheme.keyPoints.map(pt => `
+                                    <li class="flex items-start gap-2.5 text-sm text-slate-700 font-medium">
+                                        <i class="ph-bold ph-check-circle text-emerald-600 text-lg mt-0.5 shrink-0"></i>
+                                        <span>${pt}</span>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                `;
+            } else {
+                // Slide 1..n: Sub-bab Materi secara Mendalam
+                const subIndex = currentSlideIndex - 1;
+                const sub = subtopics[subIndex];
+                document.getElementById('slide-title-indicator').textContent = sub.heading;
+
+                container.innerHTML = `
+                    <div class="space-y-4 fade-in">
+                        <div class="flex items-center gap-3">
+                            <span class="w-9 h-9 rounded-xl ${currentModalTheme.grade === 7 ? 'bg-brand-100 text-brand-700' : 'bg-emerald-100 text-emerald-700'} font-display font-extrabold text-base flex items-center justify-center shrink-0 shadow-sm">
+                                ${currentSlideIndex}
+                            </span>
+                            <h4 class="font-display font-extrabold text-lg sm:text-xl text-slate-900 leading-snug">
+                                ${sub.heading}
+                            </h4>
+                        </div>
+
+                        <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+                            <div class="text-sm sm:text-[16px] text-slate-700 leading-relaxed space-y-4 whitespace-pre-line font-normal">
+                                ${sub.content}
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex items-center justify-between text-xs text-slate-500">
+                            <span>Gunakan tombol panah di atas untuk berpindah slide materi berikutnya &rarr;</span>
+                            <span class="font-bold text-brand-600">Sub-bab ${currentSlideIndex} dari ${subtopics.length}</span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Scroll ke atas container slide
+            container.scrollTop = 0;
+        }
+
+        function nextSlide() {
+            if (!currentModalTheme) return;
+            const maxSlide = currentModalTheme.subtopics.length;
+            if (currentSlideIndex < maxSlide) {
+                currentSlideIndex++;
+                renderCurrentSlide();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlideIndex > 0) {
+                currentSlideIndex--;
+                renderCurrentSlide();
+            }
+        }
+
+        function closeMaterialModal() {
+            stopAudioNarration();
+            document.getElementById('material-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+            activeModalThemeId = null;
+            currentModalTheme = null;
+        }
+
+        // FITUR SUARA AI (WEB SPEECH API / TEXT-TO-SPEECH)
+        function toggleAudioNarration() {
+            if (!('speechSynthesis' in window)) {
+                showToast('Maaf, peramban kamu tidak mendukung fitur suara AI.', 'info');
+                return;
+            }
+
+            if (isSpeaking) {
+                stopAudioNarration();
+                showToast('Suara AI dijeda.', 'info');
+                return;
+            }
+
+            const theme = ipsThemes.find(t => t.id === activeModalThemeId);
+            if (!theme) return;
+
+            // Suara AI akan membacakan slide yang sedang aktif saat ini
+            let textToRead = '';
+            if (currentSlideIndex === 0) {
+                textToRead = `Pengantar Tema ${theme.title}. Capaian Pembelajaran: ${theme.cpTp}. Ringkasan: ${theme.summary}. `;
+                theme.keyPoints.forEach(pt => textToRead += `${pt}. `);
+            } else {
+                const sub = theme.subtopics[currentSlideIndex - 1];
+                textToRead = `Slide ${currentSlideIndex}: ${sub.heading}. ${sub.content}. `;
+            }
+
+            const utterance = new SpeechSynthesisUtterance(textToRead);
+            utterance.lang = 'id-ID';
+            utterance.rate = 1.0;
+            utterance.pitch = 1.0;
+
+            utterance.onstart = () => {
+                isSpeaking = true;
+                updateTTSButtonState();
+                showToast('Suara AI mulai membacakan slide...', 'success');
+            };
+
+            utterance.onend = () => {
+                isSpeaking = false;
+                updateTTSButtonState();
+            };
+
+            utterance.onerror = () => {
+                isSpeaking = false;
+                updateTTSButtonState();
+                showToast('Terjadi kesalahan pada pemutaran suara AI.', 'info');
+            };
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function stopAudioNarration() {
+            if ('speechSynthesis' in window && window.speechSynthesis.speaking) {
+                window.speechSynthesis.cancel();
+            }
+            isSpeaking = false;
+            updateTTSButtonState();
+        }
+
+        function updateTTSButtonState() {
+            const btn = document.getElementById('modal-tts-btn');
+            const icon = document.getElementById('tts-icon');
+            const text = document.getElementById('tts-text');
+
+            if (!btn) return;
+
+            if (isSpeaking) {
+                btn.className = 'flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2';
+                icon.className = 'ph-bold ph-stop text-lg';
+                text.textContent = 'Hentikan Suara';
+            } else {
+                btn.className = 'flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-gradient-to-r from-brand-600 to-emerald-600 hover:from-brand-700 hover:to-emerald-700 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2';
+                icon.className = 'ph-bold ph-speaker-high text-lg';
+                text.textContent = 'Dengar Suara AI';
+            }
+        }
+
+        function updateModalCompleteButton() {
+            if (!activeModalThemeId) return;
+            const isDone = completedThemes.includes(activeModalThemeId);
+            const btn = document.getElementById('modal-complete-btn');
+
+            if (isDone) {
+                btn.className = 'flex-1 sm:flex-none px-4 py-2.5 rounded-xl font-bold text-sm transition flex items-center justify-center gap-2 bg-emerald-100 text-emerald-800 border border-emerald-300';
+                btn.innerHTML = '<i class="ph-fill ph-check-circle text-lg text-emerald-600"></i><span>Selesai</span>';
+            } else {
+                btn.className = 'flex-1 sm:flex-none px-4 py-2.5 rounded-xl font-bold text-sm transition flex items-center justify-center gap-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300';
+                btn.innerHTML = '<i class="ph-bold ph-check-circle text-lg"></i><span>Tandai Selesai</span>';
+            }
+        }
+
+        function toggleThemeCompleteFromModal() {
+            if (!activeModalThemeId) return;
+            toggleThemeComplete(activeModalThemeId);
+            updateModalCompleteButton();
+        }
+
+        function practiceThisTheme() {
+            const themeId = activeModalThemeId;
+            closeMaterialModal();
+            startDirectThemeQuiz(themeId);
+        }
+
+        // 9. PROGRESS TRACKER
+        function toggleThemeComplete(themeId, event) {
+            if (event) event.stopPropagation();
+
+            const index = completedThemes.indexOf(themeId);
+            if (index === -1) {
+                completedThemes.push(themeId);
+                showToast('Tema ditandai selesai dipelajari!', 'success');
+            } else {
+                completedThemes.splice(index, 1);
+                showToast('Status selesai dibatalkan.', 'info');
+            }
+
+            localStorage.setItem('ips_kurmer_completed_themes', JSON.stringify(completedThemes));
+            updateProgressUI();
+            renderThemes();
+        }
+
+        function updateProgressUI() {
+            const total = ipsThemes.length;
+            const done = completedThemes.length;
+            const pct = Math.round((done / total) * 100);
+
+            document.getElementById('desktop-progress-text').textContent = `${done}/${total} Tema`;
+            document.getElementById('desktop-progress-bar').style.width = `${pct}%`;
+            document.getElementById('mobile-progress-text').textContent = `${done}/${total} Tema`;
+
+            const bestScoreEl = document.getElementById('desktop-best-score');
+            if (bestQuizScore !== null) {
+                bestScoreEl.textContent = `Skor Terbaik: ${bestQuizScore}`;
+            } else {
+                bestScoreEl.textContent = 'Skor: -';
+            }
+        }
+
+        function resetProgressConfirm() {
+            if (completedThemes.length === 0 && bestQuizScore === null) {
+                showToast('Belum ada progres belajar atau skor yang tercatat.', 'info');
+                return;
+            }
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+        }
+
+        function executeResetProgress() {
+            completedThemes = [];
+            bestQuizScore = null;
+            localStorage.removeItem('ips_kurmer_completed_themes');
+            localStorage.removeItem('ips_kurmer_best_score');
+            updateProgressUI();
+            renderThemes();
+            closeConfirmModal();
+            showToast('Progres belajar & skor berhasil direset.', 'success');
+        }
+
+        // 10. KUIS INTERAKTIF
+        function updateQuizThemeOptions() {
+            const gradeSelect = document.getElementById('quiz-grade-select');
+            if (!gradeSelect) return;
+            const gradeVal = gradeSelect.value;
+            const themeSelect = document.getElementById('quiz-theme-select');
+            if (!themeSelect) return;
+
+            const filteredThemes = gradeVal === 'all'
+                ? ipsThemes
+                : ipsThemes.filter(t => t.grade === Number(gradeVal));
+
+            themeSelect.innerHTML = `<option value="all">Semua Tema (${gradeVal === 'all' ? '40 Soal Tersedia' : '20 Soal Kelas ' + gradeVal})</option>` +
+                filteredThemes.map(t => `
+                    <option value="${t.id}">Kelas ${t.grade} • ${t.themeNumber}: ${t.title}</option>
+                `).join('');
+        }
+
+        function startDirectThemeQuiz(themeId) {
+            const theme = ipsThemes.find(t => t.id === themeId);
+            if (!theme) return;
+
+            switchMode('kuis');
+            document.getElementById('quiz-grade-select').value = String(theme.grade);
+            updateQuizThemeOptions();
+            document.getElementById('quiz-theme-select').value = themeId;
+            document.getElementById('quiz-count-select').value = '5';
+            startQuiz();
+        }
+
+        function startQuiz() {
+            const gradeVal = document.getElementById('quiz-grade-select').value;
+            const themeVal = document.getElementById('quiz-theme-select').value;
+            const countVal = document.getElementById('quiz-count-select').value;
+
+            let pool = [...ipsQuestions];
+
+            if (gradeVal !== 'all') {
+                pool = pool.filter(q => q.grade === Number(gradeVal));
+            }
+            if (themeVal !== 'all') {
+                pool = pool.filter(q => q.themeId === themeVal);
+            }
+
+            for (let i = pool.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [pool[i], pool[j]] = [pool[j], pool[i]];
+            }
+
+            if (countVal !== 'all') {
+                const limit = Number(countVal);
+                pool = pool.slice(0, Math.min(limit, pool.length));
+            }
+
+            activeQuizQuestions = pool;
+            currentQuizIndex = 0;
+            currentQuizScore = 0;
+            currentQuizCorrect = 0;
+
+            document.getElementById('quiz-setup-card').classList.add('hidden');
+            document.getElementById('quiz-result-area').classList.add('hidden');
+            document.getElementById('quiz-active-area').classList.remove('hidden');
+
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            hasAnsweredCurrent = false;
+            const q = activeQuizQuestions[currentQuizIndex];
+            const total = activeQuizQuestions.length;
+
+            document.getElementById('quiz-counter').textContent = `Soal ${currentQuizIndex + 1} dari ${total}`;
+            document.getElementById('quiz-score-live').textContent = `Benar: ${currentQuizCorrect}`;
+            document.getElementById('quiz-progress-bar').style.width = `${((currentQuizIndex + 1) / total) * 100}%`;
+
+            document.getElementById('quiz-q-badge-grade').textContent = `Kelas ${q.grade}`;
+            document.getElementById('quiz-q-badge-theme').textContent = q.themeName;
+            document.getElementById('quiz-question-text').textContent = q.question;
+
+            const letters = ['A', 'B', 'C', 'D'];
+            const optionsContainer = document.getElementById('quiz-options-container');
+            optionsContainer.innerHTML = q.options.map((opt, idx) => `
+                <button onclick="selectQuizOption(${idx})" id="quiz-opt-${idx}"
+                    class="w-full text-left p-4 rounded-xl border-2 border-slate-200 hover:border-brand-400 hover:bg-brand-50/40 transition flex items-start gap-3.5 group">
+                    <span class="w-8 h-8 rounded-lg bg-slate-100 group-hover:bg-brand-100 text-slate-700 group-hover:text-brand-700 font-display font-bold text-sm flex items-center justify-center shrink-0 transition">
+                        ${letters[idx]}
+                    </span>
+                    <span class="text-sm sm:text-base font-medium text-slate-800 pt-1">${opt}</span>
+                </button>
+            `).join('');
+
+            document.getElementById('quiz-feedback-box').classList.add('hidden');
+            document.getElementById('quiz-next-btn').classList.add('hidden');
+        }
+
+        function selectQuizOption(selectedIndex) {
+            if (hasAnsweredCurrent) return;
+            hasAnsweredCurrent = true;
+
+            const q = activeQuizQuestions[currentQuizIndex];
+            const isCorrect = selectedIndex === q.correctIndex;
+
+            if (isCorrect) currentQuizCorrect++;
+
+            q.options.forEach((_, idx) => {
+                const btn = document.getElementById(`quiz-opt-${idx}`);
+                btn.disabled = true;
+
+                if (idx === q.correctIndex) {
+                    btn.className = 'w-full text-left p-4 rounded-xl border-2 border-emerald-500 bg-emerald-50 transition flex items-start gap-3.5';
+                    btn.querySelector('span:first-child').className = 'w-8 h-8 rounded-lg bg-emerald-600 text-white font-display font-bold text-sm flex items-center justify-center shrink-0';
+                } else if (idx === selectedIndex && !isCorrect) {
+                    btn.className = 'w-full text-left p-4 rounded-xl border-2 border-rose-500 bg-rose-50 transition flex items-start gap-3.5';
+                    btn.querySelector('span:first-child').className = 'w-8 h-8 rounded-lg bg-rose-600 text-white font-display font-bold text-sm flex items-center justify-center shrink-0';
+                } else {
+                    btn.className = 'w-full text-left p-4 rounded-xl border-2 border-slate-100 bg-slate-50/60 opacity-60 flex items-start gap-3.5';
+                }
+            });
+
+            const feedbackBox = document.getElementById('quiz-feedback-box');
+            const feedbackTitle = document.getElementById('quiz-feedback-title');
+            const feedbackExp = document.getElementById('quiz-feedback-explanation');
+
+            feedbackBox.classList.remove('hidden');
+            if (isCorrect) {
+                feedbackBox.className = 'mt-6 p-5 rounded-xl border border-emerald-200 bg-emerald-50/80 fade-in';
+                feedbackTitle.className = 'flex items-center gap-2 font-display font-bold text-base mb-1.5 text-emerald-800';
+                feedbackTitle.innerHTML = '<i class="ph-fill ph-check-circle text-emerald-600 text-xl"></i><span>Jawabanmu Benar! Mantap!</span>';
+            } else {
+                feedbackBox.className = 'mt-6 p-5 rounded-xl border border-rose-200 bg-rose-50/80 fade-in';
+                feedbackTitle.className = 'flex items-center gap-2 font-display font-bold text-base mb-1.5 text-rose-800';
+                feedbackTitle.innerHTML = '<i class="ph-fill ph-x-circle text-rose-600 text-xl"></i><span>Kurang Tepat, Coba Pahami Lagi</span>';
+            }
+
+            feedbackExp.innerHTML = `<strong>Pembahasan:</strong> ${q.explanation}`;
+            document.getElementById('quiz-score-live').textContent = `Benar: ${currentQuizCorrect}`;
+
+            const nextBtn = document.getElementById('quiz-next-btn');
+            nextBtn.classList.remove('hidden');
+            nextBtn.querySelector('span').textContent =
+                currentQuizIndex + 1 === activeQuizQuestions.length ? 'Lihat Hasil Akhir' : 'Soal Berikutnya';
+        }
+
+        function nextQuizQuestion() {
+            if (currentQuizIndex + 1 < activeQuizQuestions.length) {
+                currentQuizIndex++;
+                renderQuizQuestion();
+            } else {
+                showQuizResult();
+            }
+        }
+
+        function showQuizResult() {
+            document.getElementById('quiz-active-area').classList.add('hidden');
+            document.getElementById('quiz-result-area').classList.remove('hidden');
+
+            const total = activeQuizQuestions.length;
+            const wrong = total - currentQuizCorrect;
+            const finalScore = Math.round((currentQuizCorrect / total) * 100);
+
+            document.getElementById('result-score-final').textContent = finalScore;
+            document.getElementById('result-correct-count').textContent = currentQuizCorrect;
+            document.getElementById('result-wrong-count').textContent = wrong;
+
+            if (bestQuizScore === null || finalScore > Number(bestQuizScore)) {
+                bestQuizScore = finalScore;
+                localStorage.setItem('ips_kurmer_best_score', String(bestQuizScore));
+                updateProgressUI();
+            }
+
+            const headline = document.getElementById('result-headline');
+            const subtext = document.getElementById('result-subtext');
+
+            if (finalScore >= 80) {
+                headline.textContent = 'Gokil Banget! Kamu Jago IPS!';
+                subtext.textContent = 'Pemahamanmu tentang materi IPS sudah luar biasa keren. Pertahankan prestasimu!';
+            } else if (finalScore >= 60) {
+                headline.textContent = 'Lumayan Banget! Terus Belajar Ya!';
+                subtext.textContent = 'Kamu sudah paham sebagian besar konsep. Cek lagi ringkasan materi biar makin lancar.';
+            } else {
+                headline.textContent = 'Semangat Terus, Jangan Menyerah!';
+                subtext.textContent = 'Yuk baca lagi kartu materi di tab Materi Belajar lalu coba kuisnya sekali lagi!';
+            }
+        }
+
+        function restartSameQuiz() {
+            startQuiz();
+        }
+
+        function exitQuiz() {
+            document.getElementById('quiz-active-area').classList.add('hidden');
+            document.getElementById('quiz-result-area').classList.add('hidden');
+            document.getElementById('quiz-setup-card').classList.remove('hidden');
+        }
+
+        // 11. BANK CONTOH SOAL
+        function renderBankSoal() {
+            const gradeFilterEl = document.getElementById('bank-grade-filter');
+            const themeFilterEl = document.getElementById('bank-theme-filter');
+            const container = document.getElementById('bank-soal-list');
+
+            const gradeFilter = gradeFilterEl ? gradeFilterEl.value : 'all';
+            const themeFilter = themeFilterEl ? themeFilterEl.value : 'all';
+
+            if (!container) return;
+
+            const filtered = ipsQuestions.filter(q => {
+                const matchGrade = gradeFilter === 'all' || q.grade === Number(gradeFilter);
+                const matchTheme = themeFilter === 'all' || q.themeId === themeFilter;
+                return matchGrade && matchTheme;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center">
+                        <p class="font-display font-bold text-slate-800">Tidak ada soal untuk kombinasi filter ini.</p>
+                        <p class="text-xs text-slate-500 mt-1">Coba ubah filter kelas atau tema soal.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const letters = ['A', 'B', 'C', 'D'];
+
+            container.innerHTML = filtered.map((q, idx) => `
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="w-7 h-7 rounded-lg bg-slate-900 text-white font-display font-bold text-xs flex items-center justify-center">
+                                ${idx + 1}
+                            </span>
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-md ${q.grade === 7 ? 'bg-brand-50 text-brand-700' : 'bg-emerald-50 text-emerald-700'}">
+                                Kelas ${q.grade}
+                            </span>
+                            <span class="text-xs font-semibold text-slate-500">${q.themeName}</span>
+                        </div>
+                    </div>
+
+                    <p class="font-display font-bold text-base text-slate-900 leading-relaxed mb-4">
+                        ${q.question}
+                    </p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4">
+                        ${q.options.map((opt, optIdx) => {
+                            const isAns = optIdx === q.correctIndex;
+                            return `
+                                <div class="p-3 rounded-xl border text-sm flex items-start gap-2.5 ${
+                                    isAns
+                                        ? 'bg-emerald-50 border-emerald-300 text-emerald-950 font-semibold'
+                                        : 'bg-slate-50/70 border-slate-200/80 text-slate-700'
+                                }">
+                                    <span class="font-bold ${isAns ? 'text-emerald-700' : 'text-slate-500'}">${letters[optIdx]}.</span>
+                                    <span>${opt}</span>
+                                    ${isAns ? '<i class="ph-fill ph-check-circle text-emerald-600 text-base ml-auto shrink-0 mt-0.5"></i>' : ''}
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    <div class="bg-brand-50/60 border border-brand-100 rounded-xl p-3.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        <span class="font-bold text-brand-800">Kunci Jawaban (${letters[q.correctIndex]}) & Pembahasan:</span> ${q.explanation}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 12. TOAST HELPER
+        let toastTimeout;
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast-box');
+            const icon = document.getElementById('toast-icon');
+            const msg = document.getElementById('toast-message');
+
+            msg.textContent = message;
+            icon.className = type === 'success'
+                ? 'ph-fill ph-check-circle text-emerald-400 text-xl'
+                : 'ph-fill ph-info text-brand-400 text-xl';
+
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.remove('translate-y-4', 'opacity-0');
+            }, 10);
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-4', 'opacity-0');
+                setTimeout(() => toast.classList.add('hidden'), 300);
+            }, 2600);
+        }
+    </script>
+</body>
+</html>
